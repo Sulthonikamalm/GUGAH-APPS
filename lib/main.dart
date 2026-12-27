@@ -1,16 +1,6 @@
 import 'package:flutter/material.dart';
 
-void main() => runApp(const AplikasiGugah());
+import 'aplikasi.dart';
+import 'jembatan/jembatan.dart';
 
-class AplikasiGugah extends StatelessWidget {
-  const AplikasiGugah({super.key});
-
-  static const nama = 'Gugah';
-
-  @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: nama,
-    theme: ThemeData.dark(),
-    home: const Scaffold(body: Center(child: Text(nama))),
-  );
-}
+void main() => runApp(AplikasiGugah(jembatan: Jembatan()));

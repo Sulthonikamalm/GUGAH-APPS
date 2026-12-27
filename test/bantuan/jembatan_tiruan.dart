@@ -1,0 +1,68 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gugah/jembatan/model.dart';
+
+/// Contoh kontrak yang dibaca uji Dart dan uji Kotlin.
+final contohData =
+    jsonDecode(File('uji/contoh_data.json').readAsStringSync()) as Json;
+
+/// Pengganti sisi Kotlin. Mencatat setiap panggilan dan menjawab dari [jawaban].
+class JembatanTiruan {
+  JembatanTiruan() {
+    _pengirim.setMockMethodCallHandler(_perintah, (panggilan) async {
+      panggilanMasuk.add(panggilan);
+      final jawab = jawaban[panggilan.method];
+      if (jawab is KodeKesalahan) throw PlatformException(code: jawab.kode);
+      return jawab;
+    });
+    _pengirim.setMockStreamHandler(
+      _dering,
+      MockStreamHandler.inline(
+        onListen: (_, saluran) {
+          _saluran = saluran;
+          saluran.success(null);
+        },
+      ),
+    );
+    addTearDown(() {
+      _pengirim
+        ..setMockMethodCallHandler(_perintah, null)
+        ..setMockStreamHandler(_dering, null);
+    });
+  }
+
+  static const _perintah = MethodChannel('gugah/perintah');
+  static const _dering = EventChannel('gugah/dering');
+  static final _pengirim =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+  late MockStreamHandlerEventSink _saluran;
+  final panggilanMasuk = <MethodCall>[];
+
+  /// Isi dengan [KodeKesalahan] untuk meniru penolakan dari Kotlin.
+  final jawaban = <String, Object?>{
+    'ambilSemuaAlarm': jsonEncode(contohData['alarm']),
+    'ambilSemuaNada': jsonEncode(contohData['nada']),
+    'periksaKesiapan': '[]',
+    'simpanAlarm': jsonEncode((contohData['alarm'] as List).first),
+  };
+
+  void siarkanDering({required bool berdering}) => _saluran.success(
+    berdering ? jsonEncode(contohData['keadaanDering']) : null,
+  );
+
+  Json isiTerakhir(String perintah) =>
+      jsonDecode(
+            panggilanMasuk
+                    .lastWhere((satu) => satu.method == perintah)
+                    .arguments
+                as String,
+          )
+          as Json;
+
+  bool dipanggil(String perintah) =>
+      panggilanMasuk.any((satu) => satu.method == perintah);
+}

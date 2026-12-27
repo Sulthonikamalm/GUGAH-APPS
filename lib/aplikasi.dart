@@ -1,0 +1,69 @@
+import 'package:flutter/material.dart';
+
+import 'bersama/teks.dart';
+import 'bersama/tema.dart';
+import 'fitur/alarm/kendali_alarm.dart';
+import 'fitur/alarm/layar_daftar_alarm.dart';
+import 'fitur/berdering/kendali_berdering.dart';
+import 'fitur/berdering/layar_berdering.dart';
+import 'jembatan/jembatan.dart';
+
+class AplikasiGugah extends StatefulWidget {
+  const AplikasiGugah({required this.jembatan, super.key});
+
+  final Jembatan jembatan;
+
+  @override
+  State<AplikasiGugah> createState() => _AplikasiGugahState();
+}
+
+class _AplikasiGugahState extends State<AplikasiGugah> {
+  final _kunciNavigator = GlobalKey<NavigatorState>();
+  late final _kendaliAlarm = KendaliAlarm(widget.jembatan);
+  late final _kendaliBerdering = KendaliBerdering(widget.jembatan);
+  Route<void>? _ruteBerdering;
+
+  @override
+  void initState() {
+    super.initState();
+    _kendaliBerdering
+      ..addListener(_ikutiDering)
+      ..pantau();
+  }
+
+  @override
+  void dispose() {
+    _kendaliBerdering.dispose();
+    _kendaliAlarm.dispose();
+    super.dispose();
+  }
+
+  /// Layar Berdering menutupi layar apa pun selama sesi dering berjalan.
+  void _ikutiDering() {
+    final navigator = _kunciNavigator.currentState;
+    if (navigator == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _ikutiDering());
+      return;
+    }
+    final rute = _ruteBerdering;
+    if (_kendaliBerdering.sedangBerdering && rute == null) {
+      final baru = MaterialPageRoute<void>(
+        builder: (_) => LayarBerdering(kendali: _kendaliBerdering),
+      );
+      _ruteBerdering = baru;
+      navigator.push(baru);
+    } else if (!_kendaliBerdering.sedangBerdering && rute != null) {
+      _ruteBerdering = null;
+      navigator.removeRoute(rute);
+      _kendaliAlarm.muat();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: Teks.namaAplikasi,
+    navigatorKey: _kunciNavigator,
+    theme: temaGugah(),
+    home: LayarDaftarAlarm(kendali: _kendaliAlarm),
+  );
+}
