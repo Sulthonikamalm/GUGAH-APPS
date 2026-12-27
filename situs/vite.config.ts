@@ -2,7 +2,7 @@ import { statSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-const VERSI = '0.1.0'
+const VERSI = '0.2.0'
 const apk = `unduh/gugah-${VERSI}.apk`
 
 export default defineConfig({
