@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nama_aplikasi">Gugah</string>
+    <string name="kanal_dering">Alarm berdering</string>
+    <string name="notifikasi_dering">Alarm berbunyi. Waktunya bangun.</string>
+</resources>
