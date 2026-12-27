@@ -153,6 +153,24 @@ flutter build apk --split-per-abi
 
 ---
 
+## Kredit Lagu
+
+APK pribadi pengembang memuat potongan pendek dari lagu-lagu berikut sebagai nada alarm. Berkas audionya **tidak disertakan di repositori ini** karena hak ciptanya milik artis dan label masing-masing. Tanpa berkas itu, aplikasi tetap bisa dibangun dan berjalan dengan delapan nada bawaan buatan sendiri, dan pengguna bisa memilih lagu dari HP-nya.
+
+| Nada di Gugah | Lagu dan artis | Sumber |
+| --- | --- | --- |
+| Alarm Phonk | ALARM PHONK, ALL | [YouTube](https://www.youtube.com/watch?v=1RDyvrrUuDM) |
+| Alquimia | MONTAGEM ALQUIMIA, h6itam, n7san7os, Mc Menor Do Alvorada | [YouTube](https://www.youtube.com/watch?v=zHm8GFK0m-E) |
+| Aura | AURA, Ogryzek | [YouTube](https://www.youtube.com/watch?v=AYeLloU1qjI) |
+| Bandido | Montagem Bandido, Jmilton, Itamar MC | [YouTube](https://www.youtube.com/watch?v=ch0IJIonmhQ) |
+| Next | NEXT!, NCTS | [YouTube](https://www.youtube.com/watch?v=igs149KCTgA) |
+| Powerful | Powerful, KxngDxrk | [YouTube](https://www.youtube.com/watch?v=X9opiSvx_30) |
+| Triumph | TRIUMPH (Sped Up), FanEOne, grass flower, GANG | [YouTube](https://www.youtube.com/watch?v=HC9pbghkGR4) |
+| X-Cool | X-COOL!, tienanh109, HDN, MC K3 | [YouTube](https://www.youtube.com/watch?v=YY2BjQ7wv-o), [versi potongan](https://www.youtube.com/watch?v=iS7eWXXo4L0) |
+| Xonada | MONTAGEM XONADA, MXZI, DJ Samir, DJ Javi26 | [YouTube](https://www.youtube.com/watch?v=pUklUX8ITeo) |
+
+---
+
 ## Dokumentasi Rujukan
 
 Spesifikasi lengkap keputusan produk, tabel transisi `MesinTahap`, parameter mesin getaran, kontrak jembatan, serta skenario pengujian perangkat asli terdokumentasi di [PRD Gugah](PRD%20Gugah%2C%20alarm%20getar%20untuk%20orang%20susah%20bangun/PRD%20GUGAH.md).
