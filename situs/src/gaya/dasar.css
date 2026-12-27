@@ -1,0 +1,104 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  background: var(--latar);
+  scrollbar-color: var(--teks-redup) transparent;
+}
+
+body {
+  color: var(--teks);
+  font: 400 clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem) / 1.5 var(--huruf);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 300;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--aksen);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.judul-besar {
+  font-size: clamp(2.5rem, 1.2rem + 5.4vw, 6rem);
+  font-stretch: 108%;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.judul-sedang {
+  font-size: clamp(1.625rem, 1.2rem + 1.5vw, 2.375rem);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+}
+
+.redup {
+  color: var(--teks-redup);
+}
+
+.wadah {
+  position: relative;
+  max-width: calc(var(--lebar-isi) + var(--tepi) * 2);
+  margin-inline: auto;
+  padding-inline: var(--tepi);
+}
+
+.hanya-pembaca {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lompat {
+  position: fixed;
+  z-index: 100;
+  top: 12px;
+  left: 12px;
+  padding: 12px 20px;
+  border-radius: 99px;
+  background: var(--teks);
+  color: var(--latar);
+  translate: 0 -200%;
+}
+
+.lompat:focus {
+  translate: 0 0;
+}
