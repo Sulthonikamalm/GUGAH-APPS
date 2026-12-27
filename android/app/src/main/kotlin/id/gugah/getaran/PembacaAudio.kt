@@ -7,6 +7,7 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import java.io.IOException
 import java.nio.ByteBuffer
+import java.nio.ByteOrder
 
 /** Mendekode nada menjadi deret energi. Berat, jadi harus dipanggil di luar thread utama. */
 object PembacaAudio {
@@ -24,8 +25,8 @@ object PembacaAudio {
             } finally {
                 dekoder.release()
             }
-        } catch (sebab: IllegalStateException) {
-            // Termasuk MediaCodec.CodecException.
+        } catch (sebab: RuntimeException) {
+            // Dekoder tiap merek HP melempar jenis yang berbeda, dan alarm tidak boleh ikut mati.
             throw IOException("Nada tidak bisa didekode", sebab)
         } finally {
             pengurai.release()
@@ -87,6 +88,7 @@ object PembacaAudio {
         val pecahan =
             format.containsKey(MediaFormat.KEY_PCM_ENCODING) &&
                 format.getInteger(MediaFormat.KEY_PCM_ENCODING) == AudioFormat.ENCODING_PCM_FLOAT
+        penyangga.order(ByteOrder.nativeOrder())
         if (pecahan) {
             val isi = penyangga.asFloatBuffer()
             campurMono(isi.remaining(), saluran, hitung) { isi.get(it) }

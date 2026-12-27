@@ -11,6 +11,18 @@ import java.io.IOException
 /** Berkas tidak bisa dibaca. Isinya belum dibuang sampai [BerkasJson.singkirkan] dipanggil. */
 class DataRusak(val berkas: BerkasJson<*>, sebab: Exception) : Exception(sebab)
 
+/** Menulis seluruh [isi]. Bila gagal, isi lama tetap utuh. */
+fun AtomicFile.tulisUtuh(isi: ByteArray) {
+    val aliran = startWrite()
+    try {
+        aliran.write(isi)
+        finishWrite(aliran)
+    } catch (sebab: IOException) {
+        failWrite(aliran)
+        throw sebab
+    }
+}
+
 /** Satu daftar data dalam satu berkas, ditulis utuh supaya tidak pernah tersimpan setengah. */
 class BerkasJson<T>(
     private val lokasi: File,
@@ -46,19 +58,15 @@ class BerkasJson<T>(
     fun tulis(daftar: List<T>) {
         val isi =
             JSONObject().put(KUNCI_VERSI, VERSI).put(KUNCI_ISI, PemetaJson.keLarik(daftar, keJson))
-        val aliran = berkas.startWrite()
-        try {
-            aliran.write(isi.toString().toByteArray())
-            berkas.finishWrite(aliran)
-        } catch (sebab: IOException) {
-            berkas.failWrite(aliran)
-            throw sebab
-        }
+        berkas.tulisUtuh(isi.toString().toByteArray())
     }
+
+    /** Tetap berhasil saat ruang HP penuh, tidak seperti menulis daftar kosong. */
+    fun hapus() = berkas.delete()
 
     /** Menyimpan berkas rusak dengan akhiran `.rusak` supaya masih bisa diperiksa. */
     fun singkirkan() {
-        if (!lokasi.renameTo(File(lokasi.path + ".rusak"))) berkas.delete()
+        if (!lokasi.renameTo(File(lokasi.path + ".rusak"))) hapus()
     }
 
     private companion object {

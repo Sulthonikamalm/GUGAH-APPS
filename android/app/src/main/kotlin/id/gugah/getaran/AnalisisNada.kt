@@ -6,6 +6,7 @@ import android.util.Log
 import id.gugah.data.KoleksiNada
 import id.gugah.data.PengaturanGetar
 import id.gugah.data.PenyimpananGugah
+import id.gugah.data.tulisUtuh
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -52,10 +53,11 @@ class AnalisisNada(
         val energi = PembacaAudio.bacaEnergi(koleksiNada.buka(idNada))
         val isi = ByteBuffer.allocate(energi.size * Float.SIZE_BYTES)
         isi.asFloatBuffer().put(energi)
-        val simpanan = AtomicFile(berkas)
-        val aliran = simpanan.startWrite()
-        aliran.write(isi.array())
-        simpanan.finishWrite(aliran)
+        try {
+            AtomicFile(berkas).tulisUtuh(isi.array())
+        } catch (sebab: IOException) {
+            Log.e(LABEL_LOG, "Hasil analisis $idNada tidak bisa disimpan", sebab)
+        }
         val lamaMs = SystemClock.elapsedRealtime() - mulai
         Log.i(LABEL_LOG, "Nada $idNada dianalisis dalam $lamaMs ms, ${energi.size} bingkai")
         return energi

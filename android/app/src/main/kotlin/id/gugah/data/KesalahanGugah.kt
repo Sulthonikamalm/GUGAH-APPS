@@ -9,6 +9,7 @@ enum class KodeKesalahan {
     FORMAT_TIDAK_DIDUKUNG,
     RUANG_PENUH,
     TAHAP_TIDAK_SESUAI,
+    TIDAK_DIKENAL,
 }
 
 class KesalahanGugah(val kode: KodeKesalahan, sebab: Exception? = null) :

@@ -47,7 +47,7 @@ class PenyimpananGugah(konteks: Context) {
 
     fun simpanSesi(sesi: SesiDering) = berkasSesi.tulis(listOf(sesi))
 
-    fun hapusSesi() = berkasSesi.tulis(emptyList())
+    fun hapusSesi() = berkasSesi.hapus()
 
     fun ambilRiwayat(): List<CatatanBangun> = berkasRiwayat.bacaAtauKosong()
 

@@ -8,6 +8,7 @@ import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import android.system.ErrnoException
 import android.system.OsConstants
+import android.util.Log
 import id.gugah.R
 import java.io.File
 import java.io.FileNotFoundException
@@ -55,8 +56,17 @@ class KoleksiNada(private val konteks: Context, private val penyimpanan: Penyimp
             else -> ID_CADANGAN
         }
 
-    fun yangBergilir(): List<String> =
-        (jalurAset.keys + penyimpanan.ambilSalinanNada()).map { it.id } - TERLALU_LEMBUT
+    /** Dipakai alur dering, jadi daftar lagu yang rusak tidak boleh membungkam alarm. */
+    fun yangBergilir(): List<String> {
+        val salinan =
+            try {
+                penyimpanan.ambilSalinanNada()
+            } catch (rusak: DataRusak) {
+                Log.e(LABEL_LOG, "Daftar lagu rusak, hanya nada bawaan yang bergilir", rusak)
+                emptyList()
+            }
+        return (jalurAset.keys + salinan).map { it.id } - TERLALU_LEMBUT
+    }
 
     /** @throws IOException saat berkas nada tidak bisa dibuka. */
     fun buka(id: String): AssetFileDescriptor {
@@ -103,10 +113,10 @@ class KoleksiNada(private val konteks: Context, private val penyimpanan: Penyimp
         }
 
     private fun salinIsi(asal: Uri, tujuan: File) {
-        val masuk =
-            konteks.contentResolver.openInputStream(asal)
-                ?: throw KesalahanGugah(KodeKesalahan.FORMAT_TIDAK_DIDUKUNG)
         try {
+            val masuk =
+                konteks.contentResolver.openInputStream(asal)
+                    ?: throw KesalahanGugah(KodeKesalahan.FORMAT_TIDAK_DIDUKUNG)
             masuk.use { sumber ->
                 tujuan.outputStream().use { keluar ->
                     val penyangga = ByteArray(DEFAULT_BUFFER_SIZE)
@@ -133,8 +143,10 @@ class KoleksiNada(private val konteks: Context, private val penyimpanan: Penyimp
             pembaca.setDataSource(berkas.path)
             val bersuara = pembaca.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO)
             val durasi = pembaca.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
-            if (bersuara != null && durasi != null) return durasi.toLong()
-            throw KesalahanGugah(KodeKesalahan.FORMAT_TIDAK_DIDUKUNG)
+            if (bersuara == null || durasi == null || durasi.toLong() < DURASI_MINIMUM_MS) {
+                throw KesalahanGugah(KodeKesalahan.FORMAT_TIDAK_DIDUKUNG)
+            }
+            return durasi.toLong()
         } catch (sebab: RuntimeException) {
             // setDataSource melempar RuntimeException polos untuk berkas yang bukan media.
             throw KesalahanGugah(KodeKesalahan.FORMAT_TIDAK_DIDUKUNG, sebab)
@@ -155,7 +167,9 @@ class KoleksiNada(private val konteks: Context, private val penyimpanan: Penyimp
     companion object {
         /** Selalu ada, jadi dipakai saat nada pilihan rusak atau hilang. */
         const val ID_CADANGAN = "gugah"
+        private const val LABEL_LOG = "Gugah.Koleksi"
         private const val UKURAN_MAKSIMUM = 20L * 1024 * 1024
+        private const val DURASI_MINIMUM_MS = 1_000L
         private val FOLDER_ASET = listOf("lagu", "nada")
 
         /** Dimulai pelan, jadi tidak ikut giliran membangunkan. */
