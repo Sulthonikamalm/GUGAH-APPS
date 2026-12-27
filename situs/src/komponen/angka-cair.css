@@ -1,0 +1,22 @@
+.angka {
+  display: block;
+  overflow: visible;
+}
+
+.angka path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.angka__badan {
+  stroke: url('#angka-halaman');
+}
+
+.malam .angka__badan {
+  stroke: url('#angka-malam');
+}
+
+.angka__kilap {
+  stroke: var(--kilap);
+}

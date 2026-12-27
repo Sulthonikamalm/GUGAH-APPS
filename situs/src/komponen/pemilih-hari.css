@@ -1,0 +1,31 @@
+.hari {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.hari svg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: url('#cairan-halaman');
+  filter: drop-shadow(0 6px 8px var(--bayangan));
+}
+
+.malam .hari svg {
+  fill: url('#cairan-malam');
+}
+
+.hari button {
+  aspect-ratio: 56 / 72;
+  font-size: 15px;
+  transition: color 0.2s;
+}
+
+.hari button[aria-pressed='true'] {
+  color: #2b1105;
+  font-weight: 600;
+}

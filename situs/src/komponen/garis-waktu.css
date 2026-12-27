@@ -1,0 +1,58 @@
+.garis {
+  --posisi: 0%;
+}
+
+.garis__bidang {
+  position: relative;
+  height: var(--tinggi-garis, 106px);
+}
+
+.garis__hentakan {
+  position: absolute;
+  top: 50%;
+  min-width: 3px;
+  height: calc(100% * var(--tinggi));
+  border-radius: 9px;
+  background: linear-gradient(var(--cairan-atas), var(--cairan-bawah));
+  translate: 0 -50%;
+  transition:
+    left 0.45s var(--keluar),
+    width 0.45s var(--keluar),
+    height 0.45s var(--keluar);
+  animation: hentakan-muncul 0.4s var(--memantul);
+}
+
+.garis__hentakan[data-menyala='true'] {
+  background: var(--teks);
+}
+
+@keyframes hentakan-muncul {
+  from { scale: 1 0; }
+}
+
+.garis__penanda {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  left: var(--posisi);
+  width: 2px;
+  border-radius: 2px;
+  background: var(--teks);
+  opacity: 0;
+}
+
+.garis[data-berbunyi='true'] .garis__penanda {
+  opacity: 1;
+}
+
+.garis__detik {
+  position: relative;
+  height: 24px;
+  margin-top: 12px;
+  color: var(--teks-redup);
+  font-size: 15px;
+}
+
+.garis__detik span {
+  position: absolute;
+}

@@ -1,0 +1,120 @@
+.tombol-utama {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 64px;
+  padding-inline: 28px;
+  border-radius: 32px;
+  color: var(--di-aksen);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: scale 0.45s var(--memantul);
+}
+
+.tombol-utama--redup {
+  color: var(--teks);
+}
+
+.tombol-utama:active {
+  scale: 1.025;
+}
+
+.sakelar {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 38px;
+  border-radius: 19px;
+  background: var(--lekuk);
+  box-shadow: inset 0 0 0 1.2px color-mix(in oklab, var(--teks), transparent 45%);
+}
+
+.sakelar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(var(--cairan-atas), var(--cairan-bawah));
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.sakelar[aria-checked='true']::before {
+  opacity: 1;
+}
+
+.sakelar__tetes {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--teks-redup);
+  animation: tetes-mati 0.35s ease-in-out;
+}
+
+.sakelar[aria-checked='true'] .sakelar__tetes {
+  translate: 26px 0;
+  background: #2b1105;
+  animation-name: tetes-nyala;
+}
+
+@keyframes tetes-nyala {
+  from { translate: 0 0; }
+  50% { translate: 13px 0; scale: 1.5 0.8; }
+}
+
+@keyframes tetes-mati {
+  from { translate: 26px 0; }
+  50% { translate: 13px 0; scale: 1.5 0.8; }
+}
+
+.pengatur {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 16px;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.pengatur output {
+  color: var(--aksen);
+}
+
+.pengatur input {
+  --jari: 15px;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 52px;
+  appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
+  background:
+    linear-gradient(var(--cairan-atas), var(--cairan-bawah)) 0 50% /
+      calc(var(--jari) + (100% - var(--jari) * 2) * var(--isi)) 10px no-repeat,
+    linear-gradient(var(--lekuk) 0 0) 0 50% / 100% 10px no-repeat;
+  border-radius: 26px;
+  clip-path: inset(0 round 26px);
+}
+
+.pengatur input::-webkit-slider-thumb {
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  border: 1.2px solid var(--kilap);
+  border-radius: 50%;
+  background: linear-gradient(var(--cairan-atas), var(--cairan-bawah));
+  box-shadow: 0 4px 10px var(--bayangan);
+}
+
+.pengatur input::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 1.2px solid var(--kilap);
+  border-radius: 50%;
+  background: linear-gradient(var(--cairan-atas), var(--cairan-bawah));
+}
