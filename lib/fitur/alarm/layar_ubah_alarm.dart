@@ -142,9 +142,8 @@ class _LayarUbahAlarmState extends State<LayarUbahAlarm> {
 
   void _aturTantangan() => bukaPengubahTantangan(
     context,
-    awal: _alarm,
-    saatBerubah: (goyangan, langkah) =>
-        _ganti(_alarm.salin(targetGoyangan: goyangan, targetLangkah: langkah)),
+    awal: _alarm.tantangan,
+    saatBerubah: (tantangan) => _ganti(_alarm.salin(tantangan: tantangan)),
   );
 
   Future<void> _cobaKeluar(bool sudahKeluar, Object? _) async {

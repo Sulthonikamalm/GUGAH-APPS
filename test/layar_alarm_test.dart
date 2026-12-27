@@ -149,12 +149,50 @@ void main() {
     final goyangan = penguji.getRect(find.byType(PengaturTingkat).first);
     await penguji.tapAt(Offset(goyangan.left, goyangan.bottom - 28));
     await penguji.pumpAndSettle();
-    expect(find.text(Teks.kali(targetGoyanganBawaan)), findsOne);
+    expect(find.text('20 goyangan'), findsOne);
     await penguji.tapAt(Offset(goyangan.right - 4, goyangan.bottom - 28));
     await penguji.pumpAndSettle();
     await penguji.tap(find.text(Teks.selesai));
     await penguji.pumpAndSettle();
     expect(find.text('60 goyangan, lalu 30 langkah'), findsOne);
+  });
+
+  testWidgets('tantangan bisa dipilih, dan yang terakhir tidak bisa mati', (
+    penguji,
+  ) async {
+    await buka(penguji);
+    await penguji.tap(angka('05.00'));
+    await penguji.pumpAndSettle();
+    await penguji.tap(find.text(Teks.tantangan));
+    await penguji.pumpAndSettle();
+
+    Future<void> alihkan(Tahap tahap) async {
+      final baris = Tahap.tantangan.indexOf(tahap);
+      final panel = find.ancestor(
+        of: find.text(Teks.penjelasanTantangan),
+        matching: find.byType(Column),
+      );
+      final sakelar = find.descendant(
+        of: panel.first,
+        matching: find.byType(SakelarCair),
+      );
+      await penguji.tap(sakelar.at(baris));
+      await penguji.pumpAndSettle();
+    }
+
+    await alihkan(Tahap.bola);
+    expect(find.text('10 bola'), findsOne);
+    expect(find.text(Teks.penjelasanFokus), findsOne);
+    await alihkan(Tahap.goyang);
+    await alihkan(Tahap.langkah);
+    await alihkan(Tahap.bola);
+    await penguji.tap(find.text(Teks.selesai));
+    await penguji.pumpAndSettle();
+    expect(find.text('10 bola'), findsOne);
+
+    await penguji.tap(find.text(Teks.simpanAlarm));
+    await penguji.pumpAndSettle();
+    expect(tiruan.isiTerakhir('simpanAlarm')['tantangan'], {'BOLA': 10});
   });
 
   testWidgets('keluar dengan perubahan meminta konfirmasi', (penguji) async {

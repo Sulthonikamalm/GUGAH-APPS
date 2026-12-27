@@ -59,6 +59,10 @@ class Jembatan {
 
   Future<void> pakaiJalanDarurat() => _minta('pakaiJalanDarurat');
 
+  /// Hasil satu soal atau satu bola. Kotlin yang menghitung dan membunyikan lagi.
+  Future<void> laporkanTantangan({required bool benar}) =>
+      _minta('laporkanTantangan', benar ? 'BENAR' : 'GAGAL');
+
   Future<List<HasilPeriksa>> periksaKesiapan() =>
       _mintaDaftar('periksaKesiapan', HasilPeriksa.dariJson);
 

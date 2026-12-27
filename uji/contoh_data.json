@@ -17,8 +17,7 @@
           { "mulaiMs": 3000, "durasiMs": 50, "kekuatan": 1, "ulangTiapMs": 5000 }
         ]
       },
-      "targetGoyangan": 20,
-      "targetLangkah": 30,
+      "tantangan": { "GOYANG": 20, "LANGKAH": 30 },
       "disimpanPada": 1798370000000
     },
     {
@@ -31,8 +30,7 @@
       "aktif": false,
       "idNada": "fajar",
       "pengaturanGetar": { "kerapatan": 1, "kekuatan": 1, "tambahan": [] },
-      "targetGoyangan": 20,
-      "targetLangkah": 30,
+      "tantangan": { "HITUNG": 5, "BOLA": 10 },
       "disimpanPada": 1798370000001
     }
   ],

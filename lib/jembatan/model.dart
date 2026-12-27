@@ -5,10 +5,12 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
-typedef Json = Map<String, dynamic>;
+import 'keadaan_dering.dart';
 
-const targetGoyanganBawaan = 20;
-const targetLangkahBawaan = 30;
+export 'keadaan_dering.dart';
+
+/// Alarm baru memakai goyangan lalu langkah.
+const tantanganBawaan = {Tahap.goyang: 20, Tahap.langkah: 30};
 
 /// Nada berganti setiap hari supaya otak tidak terbiasa.
 const idNadaBergilir = 'bergilir';
@@ -28,8 +30,7 @@ class Alarm {
     this.aktif = true,
     this.idNada = idNadaBergilir,
     this.pengaturanGetar = const PengaturanGetar(),
-    this.targetGoyangan = targetGoyanganBawaan,
-    this.targetLangkah = targetLangkahBawaan,
+    this.tantangan = tantanganBawaan,
     this.disimpanPada = 0,
   });
 
@@ -45,8 +46,11 @@ class Alarm {
       pengaturanGetar = PengaturanGetar.dariJson(
         json['pengaturanGetar'] as Json,
       ),
-      targetGoyangan = json['targetGoyangan'] as int,
-      targetLangkah = json['targetLangkah'] as int,
+      tantangan = {
+        for (final MapEntry(:key, :value)
+            in (json['tantangan'] as Json).entries)
+          Tahap.dari(key): value as int,
+      },
       disimpanPada = json['disimpanPada'] as int;
 
   /// Kosong berarti alarm belum pernah disimpan.
@@ -63,8 +67,9 @@ class Alarm {
   final bool aktif;
   final String idNada;
   final PengaturanGetar pengaturanGetar;
-  final int targetGoyangan;
-  final int targetLangkah;
+
+  /// Target setiap tantangan yang dipilih, selalu paling sedikit satu.
+  final Map<Tahap, int> tantangan;
   final int disimpanPada;
 
   Alarm salin({
@@ -76,8 +81,7 @@ class Alarm {
     bool? aktif,
     String? idNada,
     PengaturanGetar? pengaturanGetar,
-    int? targetGoyangan,
-    int? targetLangkah,
+    Map<Tahap, int>? tantangan,
   }) => Alarm(
     id: id,
     jam: jam ?? this.jam,
@@ -88,8 +92,7 @@ class Alarm {
     aktif: aktif ?? this.aktif,
     idNada: idNada ?? this.idNada,
     pengaturanGetar: pengaturanGetar ?? this.pengaturanGetar,
-    targetGoyangan: targetGoyangan ?? this.targetGoyangan,
-    targetLangkah: targetLangkah ?? this.targetLangkah,
+    tantangan: tantangan ?? this.tantangan,
     disimpanPada: disimpanPada,
   );
 
@@ -103,8 +106,9 @@ class Alarm {
     'aktif': aktif,
     'idNada': idNada,
     'pengaturanGetar': pengaturanGetar.keJson(),
-    'targetGoyangan': targetGoyangan,
-    'targetLangkah': targetLangkah,
+    'tantangan': {
+      for (final MapEntry(:key, :value) in tantangan.entries) key.kode: value,
+    },
     'disimpanPada': disimpanPada,
   };
 }
@@ -220,34 +224,6 @@ class Nada {
 
   /// Lagu panjang diulang di detik ke-120, sama dengan batas analisis di Kotlin.
   int get putaranMs => min(durasiMs, 120000);
-}
-
-enum Tahap {
-  goyang('GOYANG'),
-  langkah('LANGKAH'),
-  jedaCek('JEDA_CEK'),
-  cekUlang('CEK_ULANG');
-
-  const Tahap(this.kode);
-  final String kode;
-}
-
-@immutable
-class KeadaanDering {
-  KeadaanDering.dariJson(Json json)
-    : tahap = Tahap.values.firstWhere((satu) => satu.kode == json['tahap']),
-      hitungan = json['hitungan'] as int,
-      target = json['target'] as int,
-      sisaDetik = json['sisaDetik'] as int?,
-      catatan = json['catatan'] as String;
-
-  final Tahap tahap;
-  final int hitungan;
-  final int target;
-
-  /// Hanya ada di tahap yang punya hitungan mundur.
-  final int? sisaDetik;
-  final String catatan;
 }
 
 enum JenisSyarat {

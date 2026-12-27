@@ -40,6 +40,9 @@ class KendaliBerdering extends Kendali {
 
   Future<void> jawabCekUlang() => _kirim(_jembatan.jawabCekUlang);
 
+  Future<void> laporkanTantangan({required bool benar}) =>
+      _kirim(() => _jembatan.laporkanTantangan(benar: benar));
+
   Future<void> _kirim(Future<void> Function() perintah) async {
     try {
       await perintah();

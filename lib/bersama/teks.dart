@@ -24,13 +24,32 @@ abstract final class Teks {
       'Tulis pesan untuk diri Anda besok pagi. Muncul besar saat alarm berbunyi.';
   static const tantangan = 'Tantangan';
   static const penjelasanTantangan =
-      'Alarm baru berhenti setelah keduanya selesai. Lima menit kemudian Anda ditanya lagi.';
+      'Pilih yang harus selesai sebelum alarm berhenti. Lima menit kemudian Anda ditanya lagi.';
+  static const penjelasanFokus =
+      'Selama Anda menjawab, alarmnya hening. Salah atau diam, alarm berbunyi lagi dan hitungannya mulai dari nol.';
   static const goyangkan = 'Goyangkan HP';
-  static const berjalan = 'Berjalan';
-  static String kali(int jumlah) => '$jumlah kali';
-  static String langkah(int jumlah) => '$jumlah langkah';
-  static String ringkasanTantangan(Alarm alarm) =>
-      '${alarm.targetGoyangan} goyangan, lalu ${alarm.targetLangkah} langkah';
+  static String namaTantangan(Tahap tahap) => switch (tahap) {
+    Tahap.hitung => 'Hitungan',
+    Tahap.bola => 'Kejar bola',
+    Tahap.langkah => 'Berjalan',
+    _ => 'Goyang HP',
+  };
+  static String jumlahTantangan(Tahap tahap, int jumlah) => switch (tahap) {
+    Tahap.hitung => '$jumlah soal',
+    Tahap.bola => '$jumlah bola',
+    Tahap.langkah => '$jumlah langkah',
+    _ => '$jumlah goyangan',
+  };
+  static String ringkasanTantangan(Alarm alarm) {
+    final isi = [
+      for (final tahap in Tahap.tantangan)
+        if (alarm.tantangan[tahap] case final target?)
+          jumlahTantangan(tahap, target),
+    ];
+    if (isi.length == 1) return isi.single;
+    return '${isi.take(isi.length - 1).join(', ')}, lalu ${isi.last}';
+  }
+
   static const jam = 'Jam';
   static const menit = 'Menit';
 
@@ -90,8 +109,16 @@ abstract final class Teks {
   static const jalanDarurat = 'Darurat: tahan 60 detik';
   static const menujuCekUlang = 'menuju cek ulang';
   static const sebelumBerbunyi = 'detik sebelum alarm berbunyi lagi';
-  static String dariGoyangan(int target) => 'dari $target goyangan';
-  static String dariLangkah(int target) => 'dari $target langkah';
+  static String dariTarget(Tahap tahap, int target) =>
+      'dari ${jumlahTantangan(tahap, target)}';
+  static String kemajuan(int hitungan, Tahap tahap, int target) =>
+      '$hitungan ${dariTarget(tahap, target)}';
+  static const jawabSoal = 'Jawab soalnya';
+  static const kejarBola = 'Kejar bolanya';
+  static const ulangDariNol = 'Mulai lagi dari nol';
+  static const salah = 'Salah';
+  static const hapusAngka = 'Hapus angka';
+  static const kirimJawaban = 'Kirim jawaban';
   static const janganLepas = 'Jangan dilepas';
   static const detikLagi = 'detik lagi';
 

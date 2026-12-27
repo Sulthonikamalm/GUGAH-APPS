@@ -8,10 +8,11 @@ import '../../bersama/komponen/tombol_tahan.dart';
 import '../../bersama/teks.dart';
 import '../../bersama/tema.dart';
 import '../../jembatan/model.dart';
+import 'fokus/tantangan_fokus.dart';
 import 'kendali_berdering.dart';
 
 /// Untuk mata yang baru terbuka: satu angka besar, satu perintah, dan catatan dari diri sendiri.
-/// Setiap goyangan dan langkah menaikkan matahari.
+/// Setiap tantangan yang maju menaikkan matahari.
 class LayarBerdering extends StatefulWidget {
   const LayarBerdering({required this.kendali, super.key});
 
@@ -70,6 +71,7 @@ class _LayarBerderingState extends State<LayarBerdering> {
         : keadaan.hitungan / keadaan.target;
     return switch (keadaan.tahap) {
       Tahap.goyang => 0.28 + 0.2 * bagian,
+      Tahap.hitung || Tahap.bola => 0.34 + 0.3 * bagian,
       Tahap.langkah => 0.48 + 0.24 * bagian,
       // Lebih tinggi dari ini membuat tulisan perintah sulit dibaca.
       Tahap.jedaCek => 0.76,
@@ -109,19 +111,36 @@ class _LayarBerderingState extends State<LayarBerdering> {
         ),
       ),
       const SizedBox(height: Jarak.besar),
-      ValueListenableBuilder(
-        valueListenable: _ditahan,
-        builder: (context, ditahan, _) =>
-            ditahan > 0 && keadaan.tahap != Tahap.cekUlang
-            ? _AngkaBesar(
-                angka: '${_sisaTahan(ditahan)}',
-                perintah: Teks.janganLepas,
-                keterangan: Teks.detikLagi,
-              )
-            : _tahap(keadaan),
+      Expanded(
+        child: ValueListenableBuilder(
+          valueListenable: _ditahan,
+          builder: (context, ditahan, catatan) {
+            final darurat = ditahan > 0 && keadaan.tahap != Tahap.cekUlang;
+            if (keadaan.tahap.diLayar && !darurat) {
+              return TantanganFokus(
+                key: ValueKey(keadaan.tahap),
+                keadaan: keadaan,
+                saatSelesai: (benar) =>
+                    widget.kendali.laporkanTantangan(benar: benar),
+              );
+            }
+            return Column(
+              spacing: Jarak.besar,
+              children: [
+                darurat
+                    ? _AngkaBesar(
+                        angka: '${_sisaTahan(ditahan)}',
+                        perintah: Teks.janganLepas,
+                        keterangan: Teks.detikLagi,
+                      )
+                    : _tahap(keadaan),
+                Expanded(child: catatan!),
+              ],
+            );
+          },
+          child: _Catatan(keadaan.catatan),
+        ),
       ),
-      const SizedBox(height: Jarak.besar),
-      Expanded(child: _Catatan(keadaan.catatan)),
       if (kesalahan != null)
         Padding(
           padding: const EdgeInsets.only(bottom: Jarak.sedang),
@@ -142,12 +161,12 @@ class _LayarBerderingState extends State<LayarBerdering> {
     Tahap.goyang => _AngkaBesar(
       angka: '${keadaan.hitungan}',
       perintah: Teks.goyangkan,
-      keterangan: Teks.dariGoyangan(keadaan.target),
+      keterangan: Teks.dariTarget(keadaan.tahap, keadaan.target),
     ),
     Tahap.langkah => _AngkaBesar(
       angka: '${keadaan.hitungan}',
       perintah: Teks.jalanSekarang,
-      keterangan: Teks.dariLangkah(keadaan.target),
+      keterangan: Teks.dariTarget(keadaan.tahap, keadaan.target),
     ),
     Tahap.jedaCek => _mundur(
       Teks.tetapBangun,
