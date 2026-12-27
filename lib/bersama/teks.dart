@@ -1,63 +1,120 @@
+import 'package:flutter/material.dart';
+
 import '../jembatan/model.dart';
 
 /// Seluruh teks antarmuka Flutter. Teks notifikasi ada di `strings.xml`.
 abstract final class Teks {
   static const namaAplikasi = 'Gugah';
 
-  static const alarmSaya = 'Alarm saya';
-  static const tambahAlarm = 'Tambah alarm';
-  static const belumAdaAlarm = 'Belum ada alarm';
-  static const ajakanTambah =
-      'Tambahkan alarm pertama supaya Gugah bisa membangunkan Anda.';
+  static const tambahAlarm = 'Alarm baru';
+  static const tanpaAlarm = 'Malam ini belum ada yang membangunkan Anda.';
+  static const alarmLain = 'Alarm lain';
   static const cobaLagi = 'Coba lagi';
+  static const nyalakanAlarm = 'Nyalakan alarm';
 
-  static const peringatanKesiapan = 'Alarm belum bisa diandalkan';
-  static const ketukUntukMembuka = 'Ketuk untuk membuka pengaturan';
+  static const peringatanKesiapan = 'Supaya alarm bisa diandalkan';
 
   static const alarmBaru = 'Alarm baru';
   static const ubahAlarm = 'Ubah alarm';
-  static const simpanAlarm = 'Simpan alarm';
+  static const kembali = 'Kembali';
+  static const simpanAlarm = 'Simpan';
   static const hapusAlarm = 'Hapus alarm';
-  static const ulangiPada = 'Ulangi pada';
-  static const sekaliPakai = 'Sekali saja';
-  static const label = 'Label';
-  static const contohLabel = 'Misalnya: kuliah pagi';
-  static const nada = 'Nada dan getaran';
+  static const nada = 'Nada';
+  static const contohLabel = 'Beri nama, misalnya kuliah pagi';
   static const jam = 'Jam';
   static const menit = 'Menit';
 
   static const pilihNada = 'Pilih nada';
-  static const nadaBawaan = 'Nada bawaan';
-  static const nadaPilihan = 'Lagu dari HP Anda';
-  static const ambilDariHp = 'Ambil lagu dari HP';
+  static const ambilDariHp = 'Pakai lagu dari HP';
+  static const batasLagu = 'Paling besar 20 MB';
   static const pakaiNada = 'Pakai nada ini';
 
-  static const buangPerubahan = 'Buang perubahan?';
-  static const perubahanHilang = 'Perubahan alarm ini belum disimpan.';
-  static const buang = 'Buang';
+  static const buangPerubahan = 'Perubahan belum disimpan. Buang?';
+  static const buang = 'Buang perubahan';
   static const lanjutMengubah = 'Lanjut mengubah';
   static const yakinHapus = 'Hapus alarm ini?';
   static const hapus = 'Hapus';
   static const batal = 'Batal';
 
   static const waktunyaBangun = 'Waktunya bangun';
-  static const jalanDarurat = 'Tahan untuk menghentikan alarm';
+  static const jalanDarurat = 'Tahan 60 detik untuk berhenti';
   static const janganLepas = 'Jangan dilepas';
-  static String sisaDetik(int detik) => '$detik detik lagi';
+  static const detikLagi = 'detik lagi';
 
-  static const _namaHari = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+  static const _hariSingkat = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+  static const _hariLengkap = [
+    'Senin',
+    'Selasa',
+    'Rabu',
+    'Kamis',
+    'Jumat',
+    'Sabtu',
+    'Minggu',
+  ];
 
-  static String namaHari(int hari) => _namaHari[hari - 1];
+  static String namaHari(int hari) => _hariSingkat[hari - 1];
 
+  /// Hari berurutan diringkas, misalnya "Sen–Rab, Jum". [hari] harus urut.
   static String ringkasanHari(List<int> hari) {
-    final urut = [...hari]..sort();
-    return switch (urut) {
-      [] => sekaliPakai,
-      [1, 2, 3, 4, 5, 6, 7] => 'Setiap hari',
-      [1, 2, 3, 4, 5] => 'Hari kerja',
-      [6, 7] => 'Akhir pekan',
-      _ => urut.map(namaHari).join(', '),
+    if (hari.isEmpty) return 'Sekali saja';
+    if (hari.length == _hariSingkat.length) return 'Setiap hari';
+    final kelompok = <List<int>>[];
+    for (final satu in hari) {
+      if (kelompok.isNotEmpty && kelompok.last.last == satu - 1) {
+        kelompok.last.add(satu);
+      } else {
+        kelompok.add([satu]);
+      }
+    }
+    return kelompok
+        .map(
+          (satu) => satu.length > 2
+              ? '${namaHari(satu.first)}–${namaHari(satu.last)}'
+              : satu.map(namaHari).join(', '),
+        )
+        .join(', ');
+  }
+
+  static String kapan(DateTime waktu, DateTime sekarang) {
+    final selisih = DateUtils.dateOnly(
+      waktu,
+    ).difference(DateUtils.dateOnly(sekarang)).inDays;
+    return switch (selisih) {
+      0 => 'Hari ini',
+      1 => 'Besok',
+      _ => _hariLengkap[waktu.weekday - 1],
     };
+  }
+
+  static String sisaWaktu(Duration sisa) {
+    // Dibulatkan ke atas supaya tidak pernah tertulis 0 menit lagi.
+    final menit = (sisa.inSeconds / Duration.secondsPerMinute).ceil();
+    final hari = menit ~/ Duration.minutesPerDay;
+    final jam = menit % Duration.minutesPerDay ~/ Duration.minutesPerHour;
+    final sisaMenit = menit % Duration.minutesPerHour;
+    return [
+      if (hari > 0) '$hari hari',
+      if (jam > 0) '$jam jam',
+      if (hari == 0 && sisaMenit > 0) '$sisaMenit menit',
+      'lagi',
+    ].join(' ');
+  }
+
+  static String sifatNada(Nada nada) => switch (nada.id) {
+    'gugah' => 'Tajam dan mendesak',
+    'sirene' => 'Naik turun, sulit diabaikan',
+    'genderang' => 'Tabuhan yang makin keras',
+    'klakson' => 'Kasar dan mengagetkan',
+    'arkade' => 'Cepat, seperti gim lama',
+    'lonceng' => 'Jernih dan berdenting',
+    'gamelan' => 'Logam Jawa dengan gong',
+    'fajar' => 'Lembut, lalu makin ramai',
+    _ => 'Lagu Anda, ${_panjang(nada.durasiMs)}',
+  };
+
+  static String _panjang(int durasiMs) {
+    final detik = durasiMs ~/ Duration.millisecondsPerSecond;
+    return waktu(detik ~/ 60, detik % 60);
   }
 
   static String waktu(int jam, int menit) =>

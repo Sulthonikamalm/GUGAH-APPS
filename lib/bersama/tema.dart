@@ -1,126 +1,117 @@
 import 'package:flutter/material.dart';
 
-/// Satu-satunya sumber warna. Aksennya kuning fajar di atas malam.
+import 'transisi.dart';
+
+/// Palet langit menjelang fajar: tinta dan petrol, dengan satu aksen jingga ufuk.
+/// Warna langitnya sendiri berada di `shaders/kaca.frag`.
 abstract final class Warna {
-  static const latar = Color(0xFF0C0E13);
-  static const kartu = Color(0xFF171A22);
-  static const kartuTerang = Color(0xFF232733);
-  static const garis = Color(0xFF2E3340);
-  static const teks = Color(0xFFF5F2EA);
-  static const teksRedup = Color(0xFFA7ADBB);
-  static const aksen = Color(0xFFFFB648);
-  static const aksenRedup = Color(0xFF6B4A14);
-  static const diAtasAksen = Color(0xFF241600);
+  static const teks = Color(0xFFF3F7F4);
+  static const teksRedup = Color(0xFFBCCDCB);
+  static const aksen = Color(0xFFFFB98A);
+  static const diAtasAksen = Color(0xFF2B1105);
+
+  static const isiKaca = Color(0x52081A1F);
+  static const isiKacaPekat = Color(0xE80A1A1F);
+  static const isiKacaTahan = Color(0xA6081A1F);
+  static const isiAksen = Color(0xF5FFE2CB);
+  static const bayangan = Color(0x59000000);
+  static const garisHalus = Color(0x1FFFFFFF);
+  static const tirai = Color(0x99020508);
+
+  static const jalurSakelar = Color(0x66020A0D);
+  static const tepiSakelar = Color(0x8CE6F2EF);
+  static const kilapAngka = Color(0xB3FFFFFF);
+
+  static const cairanAksen = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFFFFCDA6), Color(0xFFFF9F63)],
+  );
+  static const angkaKaca = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFFFFFFFF), Color(0xFFC9DCD8)],
+  );
+  static const angkaRedup = LinearGradient(
+    colors: [Color(0x73DCEAE7), Color(0x73DCEAE7)],
+  );
+
+  /// Pengganti saat HP tidak mendukung shader.
+  static const langitPolos = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF03060A), Color(0xFF0B2A31)],
+  );
+  static const kacaPolos = Color(0xFF14323A);
 }
 
 abstract final class Jarak {
   static const kecil = 8.0;
   static const sedang = 16.0;
-  static const besar = 24.0;
-  static const raksasa = 40.0;
+  static const tepi = 24.0;
+  static const besar = 32.0;
+  static const raksasa = 56.0;
   static const bidangSentuh = 56.0;
-  static const lengkung = 20.0;
+  static const tinggiTombol = 64.0;
+  static const lengkung = 28.0;
 }
 
 abstract final class Huruf {
-  static const _angkaSejajar = [FontFeature.tabularFigures()];
+  static const _keluarga = 'Roboto';
 
-  static const jamBerdering = TextStyle(
-    fontSize: 112,
-    height: 1,
+  static const pernyataan = TextStyle(
+    fontFamily: _keluarga,
+    fontSize: 34,
+    height: 1.18,
+    letterSpacing: -0.6,
     fontWeight: FontWeight.w300,
-    color: Warna.teks,
-    fontFeatures: _angkaSejajar,
-  );
-  static const jamKartu = TextStyle(
-    fontSize: 52,
-    height: 1.05,
-    fontWeight: FontWeight.w400,
-    color: Warna.teks,
-    fontFeatures: _angkaSejajar,
-  );
-  static const jamPemilih = TextStyle(
-    fontSize: 60,
-    height: 1,
-    fontWeight: FontWeight.w400,
-    color: Warna.teks,
-    fontFeatures: _angkaSejajar,
-  );
-  static const judulLayar = TextStyle(
-    fontSize: 32,
-    fontWeight: FontWeight.w700,
     color: Warna.teks,
   );
   static const judul = TextStyle(
-    fontSize: 20,
+    fontFamily: _keluarga,
+    fontSize: 19,
+    letterSpacing: -0.1,
+    fontWeight: FontWeight.w500,
+    color: Warna.teks,
+  );
+  static const isi = TextStyle(fontSize: 17, height: 1.35, color: Warna.teks);
+  static const keterangan = TextStyle(
+    fontFamily: _keluarga,
+    fontSize: 15,
+    height: 1.35,
+    color: Warna.teksRedup,
+  );
+  static const tombol = TextStyle(
+    fontFamily: _keluarga,
+    fontSize: 18,
+    letterSpacing: -0.1,
     fontWeight: FontWeight.w600,
     color: Warna.teks,
   );
-  static const isi = TextStyle(fontSize: 16, color: Warna.teks);
-  static const keterangan = TextStyle(fontSize: 14, color: Warna.teksRedup);
-  static const tombol = TextStyle(fontSize: 18, fontWeight: FontWeight.w600);
 }
 
-ThemeData temaGugah() {
-  const skema = ColorScheme.dark(
+ThemeData temaGugah() => ThemeData(
+  brightness: Brightness.dark,
+  colorScheme: const ColorScheme.dark(
     primary: Warna.aksen,
     onPrimary: Warna.diAtasAksen,
-    secondary: Warna.aksen,
-    onSecondary: Warna.diAtasAksen,
-    surface: Warna.latar,
+    surface: Colors.transparent,
     onSurface: Warna.teks,
-    onSurfaceVariant: Warna.teksRedup,
-    outline: Warna.garis,
-  );
-  final bentuk = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(Jarak.lengkung),
-  );
-  return ThemeData(
-    colorScheme: skema,
-    scaffoldBackgroundColor: Warna.latar,
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Warna.latar,
-      surfaceTintColor: Colors.transparent,
-      titleTextStyle: Huruf.judul,
+  ),
+  scaffoldBackgroundColor: Colors.transparent,
+  canvasColor: Colors.transparent,
+  textSelectionTheme: const TextSelectionThemeData(cursorColor: Warna.aksen),
+  pageTransitionsTheme: const PageTransitionsTheme(
+    builders: {TargetPlatform.android: TransisiLarut()},
+  ),
+  snackBarTheme: SnackBarThemeData(
+    backgroundColor: Warna.isiKacaPekat,
+    contentTextStyle: Huruf.isi,
+    behavior: SnackBarBehavior.floating,
+    elevation: 0,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(Jarak.lengkung),
+      side: const BorderSide(color: Warna.garisHalus),
     ),
-    dialogTheme: DialogThemeData(
-      backgroundColor: Warna.kartu,
-      shape: bentuk,
-      titleTextStyle: Huruf.judul,
-      contentTextStyle: Huruf.isi,
-    ),
-    bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: Warna.kartu,
-      showDragHandle: true,
-      dragHandleColor: Warna.teksRedup,
-    ),
-    snackBarTheme: const SnackBarThemeData(
-      backgroundColor: Warna.kartuTerang,
-      contentTextStyle: Huruf.isi,
-      behavior: SnackBarBehavior.floating,
-    ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(Jarak.bidangSentuh),
-        textStyle: Huruf.tombol,
-        shape: bentuk,
-      ),
-    ),
-    textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        minimumSize: const Size(Jarak.bidangSentuh, Jarak.bidangSentuh),
-        textStyle: Huruf.tombol,
-      ),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: Warna.kartu,
-      contentPadding: const EdgeInsets.all(Jarak.sedang + 2),
-      hintStyle: Huruf.isi.copyWith(color: Warna.teksRedup),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Jarak.lengkung),
-        borderSide: BorderSide.none,
-      ),
-    ),
-  );
-}
+  ),
+);
