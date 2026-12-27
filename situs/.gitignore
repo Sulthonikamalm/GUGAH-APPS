@@ -1,4 +1,2 @@
 /node_modules/
 /dist/
-# Hasil build aplikasi. Disalin ke sini sebelum situs dibangun.
-/public/unduh/

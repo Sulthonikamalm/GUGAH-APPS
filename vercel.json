@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --prefix situs",
+  "buildCommand": "npm run build --prefix situs",
+  "outputDirectory": "situs/dist",
+  "headers": [
+    {
+      "source": "/unduh/(.*)",
+      "headers": [{ "key": "Content-Type", "value": "application/vnd.android.package-archive" }]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}
