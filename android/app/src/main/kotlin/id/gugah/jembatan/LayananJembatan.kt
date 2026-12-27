@@ -79,6 +79,8 @@ class LayananJembatan(private val aktivitas: AktivitasUtama, pengirim: BinaryMes
         when (panggilan.method) {
             "ambilSemuaAlarm" ->
                 return PemetaJson.keLarik(penyimpanan.ambilSemuaAlarm(), PemetaJson::keJson).toString()
+            "ambilJadwalBerikutnya" ->
+                return penjadwal.jadwalBerikutnya()?.let { PemetaJson.keJson(it).toString() }
             "simpanAlarm" ->
                 return PemetaJson.keJson(simpanAlarm(PemetaJson.alarm(JSONObject(teks(panggilan)))))
                     .toString()

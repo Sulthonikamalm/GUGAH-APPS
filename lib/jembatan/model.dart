@@ -92,6 +92,18 @@ class Alarm {
 }
 
 @immutable
+class JadwalBerikutnya {
+  JadwalBerikutnya.dariJson(Json json)
+    : idAlarm = json['idAlarm'] as String,
+      waktuBunyi = DateTime.fromMillisecondsSinceEpoch(
+        json['waktuBunyi'] as int,
+      );
+
+  final String idAlarm;
+  final DateTime waktuBunyi;
+}
+
+@immutable
 class PengaturanGetar {
   const PengaturanGetar({
     this.kerapatan = 4,

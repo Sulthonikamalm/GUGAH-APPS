@@ -10,6 +10,7 @@ import android.util.Log
 import id.gugah.AktivitasUtama
 import id.gugah.data.Alarm
 import id.gugah.data.DataRusak
+import id.gugah.data.JadwalBerikutnya
 import id.gugah.data.PenyimpananGugah
 import java.time.ZoneId
 import java.util.Date
@@ -23,9 +24,6 @@ class PenjadwalAlarm(private val konteks: Context) {
     fun jadwalkanUlang() {
         val sekarang = System.currentTimeMillis()
         val sesi = penyimpanan.ambilSesi()
-        val ditanganiSampai =
-            if (sesi != null) sekarang
-            else penyimpanan.ambilRiwayat().maxOfOrNull { it.selesaiSesi } ?: 0L
         val semuaAlarm =
             try {
                 penyimpanan.ambilSemuaAlarm()
@@ -34,8 +32,17 @@ class PenjadwalAlarm(private val konteks: Context) {
                 return
             }
         semuaAlarm.filter { it.id != sesi?.idAlarm }.forEach { alarm ->
-            if (alarm.aktif) pasangAlarm(alarm, ditanganiSampai, sekarang) else batalkan(alarm.id)
+            if (alarm.aktif) pasangAlarm(alarm, sekarang) else batalkan(alarm.id)
         }
+    }
+
+    /** @throws DataRusak saat daftar alarm tidak terbaca. */
+    fun jadwalBerikutnya(): JadwalBerikutnya? {
+        val sekarang = System.currentTimeMillis()
+        return penyimpanan.ambilSemuaAlarm()
+            .filter { it.aktif }
+            .mapNotNull { alarm -> hitung(alarm, sekarang)?.let { JadwalBerikutnya(alarm.id, it) } }
+            .minByOrNull { it.waktuBunyi }
     }
 
     /** Membunyikan lagi sesi yang terputus karena proses atau HP mati. */
@@ -46,9 +53,15 @@ class PenjadwalAlarm(private val konteks: Context) {
 
     fun batalkan(idAlarm: String) = pengelolaAlarm.cancel(pemicu(idAlarm))
 
-    private fun pasangAlarm(alarm: Alarm, ditanganiSampai: Long, sekarang: Long) {
-        val jadwal =
-            HitungJadwal.jadwalAktif(alarm, ditanganiSampai, sekarang, ZoneId.systemDefault())
+    private fun hitung(alarm: Alarm, sekarang: Long): Long? {
+        val ditanganiSampai =
+            if (penyimpanan.ambilSesi() != null) sekarang
+            else penyimpanan.ambilRiwayat().maxOfOrNull { it.selesaiSesi } ?: 0L
+        return HitungJadwal.jadwalAktif(alarm, ditanganiSampai, sekarang, ZoneId.systemDefault())
+    }
+
+    private fun pasangAlarm(alarm: Alarm, sekarang: Long) {
+        val jadwal = hitung(alarm, sekarang)
         if (jadwal == null) {
             Log.w(LABEL_LOG, "Alarm sekali pakai ${alarm.id} sudah lewat, dinonaktifkan")
             batalkan(alarm.id)

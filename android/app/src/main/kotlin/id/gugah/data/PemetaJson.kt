@@ -100,6 +100,9 @@ object PemetaJson {
             volumeSemula = json.getInt("volumeSemula"),
         )
 
+    fun keJson(jadwal: JadwalBerikutnya): JSONObject =
+        JSONObject().put("idAlarm", jadwal.idAlarm).put("waktuBunyi", jadwal.waktuBunyi)
+
     fun keJson(keadaan: KeadaanDering): JSONObject =
         JSONObject()
             .put("sumber", keadaan.sumber.name)

@@ -22,6 +22,8 @@ data class Alarm(
     val sekaliPakai get() = hari.isEmpty()
 }
 
+data class JadwalBerikutnya(val idAlarm: String, val waktuBunyi: Long)
+
 data class PengaturanGetar(
     val kerapatan: Int,
     val kekuatan: Int,

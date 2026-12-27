@@ -38,6 +38,7 @@
     { "id": "gugah", "nama": "Gugah", "durasiMs": 8000, "bawaan": true },
     { "id": "n1", "nama": "Lagu saya", "durasiMs": 185000, "bawaan": false }
   ],
+  "jadwalBerikutnya": { "idAlarm": "a1", "waktuBunyi": 1798495200000 },
   "keadaanDering": {
     "sumber": "DERING",
     "tahap": "GOYANG",

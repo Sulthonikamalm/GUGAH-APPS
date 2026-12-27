@@ -18,6 +18,14 @@ class Jembatan {
   Future<List<Alarm>> ambilSemuaAlarm() =>
       _mintaDaftar('ambilSemuaAlarm', Alarm.dariJson);
 
+  /// Kosong berarti tidak ada alarm yang aktif.
+  Future<JadwalBerikutnya?> ambilJadwalBerikutnya() async {
+    final hasil = await _minta('ambilJadwalBerikutnya');
+    return hasil == null
+        ? null
+        : JadwalBerikutnya.dariJson(jsonDecode(hasil) as Json);
+  }
+
   Future<Alarm> simpanAlarm(Alarm alarm) async {
     final hasil = await _minta('simpanAlarm', jsonEncode(alarm.keJson()));
     return Alarm.dariJson(jsonDecode(hasil!) as Json);
