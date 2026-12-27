@@ -28,7 +28,11 @@ data class PengaturanGetar(
     val kerapatan: Int,
     val kekuatan: Int,
     val tambahan: List<TambahanGetar>,
-)
+) {
+    companion object {
+        val BAWAAN = PengaturanGetar(kerapatan = 4, kekuatan = 3, tambahan = emptyList())
+    }
+}
 
 data class TambahanGetar(
     val mulaiMs: Long,
@@ -36,6 +40,8 @@ data class TambahanGetar(
     val kekuatan: Int,
     val ulangTiapMs: Long?,
 )
+
+data class Hentakan(val mulaiMs: Long, val durasiMs: Long, val kekuatan: Int)
 
 data class Nada(val id: String, val nama: String, val durasiMs: Long, val bawaan: Boolean)
 

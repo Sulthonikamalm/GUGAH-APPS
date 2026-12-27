@@ -40,7 +40,7 @@ object PemetaJson {
             .put("kekuatan", pengaturan.kekuatan)
             .put("tambahan", keLarik(pengaturan.tambahan, ::keJson))
 
-    private fun pengaturanGetar(json: JSONObject) =
+    fun pengaturanGetar(json: JSONObject) =
         PengaturanGetar(
             kerapatan = json.getInt("kerapatan"),
             kekuatan = json.getInt("kekuatan"),
@@ -61,6 +61,12 @@ object PemetaJson {
             kekuatan = json.getInt("kekuatan"),
             ulangTiapMs = if (json.isNull("ulangTiapMs")) null else json.getLong("ulangTiapMs"),
         )
+
+    fun keJson(hentakan: Hentakan): JSONObject =
+        JSONObject()
+            .put("mulaiMs", hentakan.mulaiMs)
+            .put("durasiMs", hentakan.durasiMs)
+            .put("kekuatan", hentakan.kekuatan)
 
     fun keJson(nada: Nada): JSONObject =
         JSONObject()

@@ -16,7 +16,10 @@ class PenyimpananGugah(konteks: Context) {
     private val berkasRiwayat =
         BerkasJson<CatatanBangun>(File(folder, "riwayat.json"), PemetaJson::keJson, PemetaJson::catatan)
 
-    val folderNada: File get() = File(folder, "nada").apply { mkdirs() }
+    fun berkasNada(id: String) = File(File(folder, "nada").apply { mkdirs() }, id)
+
+    /** Hasil analisis nada. Versinya berubah bila cara menganalisisnya berubah. */
+    fun berkasEnergi(id: String) = File(File(folder, "energi").apply { mkdirs() }, "$id.v1")
 
     fun ambilSemuaAlarm(): List<Alarm> = berkasAlarm.baca()
 

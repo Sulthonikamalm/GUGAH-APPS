@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import id.gugah.getaran.ParameterGetar
 import java.io.IOException
 
 /** Memutar nada berulang di jalur alarm, dengan nada cadangan saat berkasnya bermasalah. */
@@ -31,6 +32,13 @@ class PemutarNada(
         penunda.removeCallbacksAndMessages(null)
         pemutar?.release()
         pemutar = null
+    }
+
+    /** Lagu panjang diulang di batas analisis, supaya getarannya tetap cocok dengan suaranya. */
+    fun posisiMs(): Long? {
+        val ini = pemutar ?: return null
+        if (ini.currentPosition >= ParameterGetar.BATAS_ANALISIS_MS) ini.seekTo(0)
+        return ini.currentPosition.toLong()
     }
 
     private fun putar(sumber: Uri): Boolean {

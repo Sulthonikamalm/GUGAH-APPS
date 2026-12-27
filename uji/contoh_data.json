@@ -39,6 +39,10 @@
     { "id": "n1", "nama": "Lagu saya", "durasiMs": 185000, "bawaan": false }
   ],
   "jadwalBerikutnya": { "idAlarm": "a1", "waktuBunyi": 1798495200000 },
+  "hentakan": [
+    { "mulaiMs": 0, "durasiMs": 1840, "kekuatan": 255 },
+    { "mulaiMs": 2000, "durasiMs": 160, "kekuatan": 180 }
+  ],
   "hasilPeriksa": [
     { "jenis": "ALARM_TEPAT", "status": "TERPENUHI" },
     { "jenis": "BATERAI", "status": "BELUM" }

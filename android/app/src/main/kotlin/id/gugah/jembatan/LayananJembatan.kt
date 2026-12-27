@@ -10,9 +10,11 @@ import id.gugah.data.KesalahanGugah
 import id.gugah.data.KodeKesalahan
 import id.gugah.data.KoleksiNada
 import id.gugah.data.PemetaJson
+import id.gugah.data.PengaturanGetar
 import id.gugah.data.PenyimpananGugah
 import id.gugah.dering.LayananDering
 import id.gugah.dering.PengeluarIrama
+import id.gugah.getaran.AnalisisNada
 import id.gugah.jadwal.PenjadwalAlarm
 import id.gugah.kesiapan.PemeriksaKesiapan
 import io.flutter.plugin.common.BinaryMessenger
@@ -36,7 +38,8 @@ class LayananJembatan(private val aktivitas: AktivitasUtama, pengirim: BinaryMes
     private val koleksiNada = KoleksiNada(aktivitas, penyimpanan)
     private val penjadwal = PenjadwalAlarm(aktivitas)
     private val pemeriksa = PemeriksaKesiapan(aktivitas)
-    private val pratinjau = PengeluarIrama(aktivitas, koleksiNada)
+    private val analisisNada = AnalisisNada(aktivitas, koleksiNada, penyimpanan)
+    private val pratinjau = PengeluarIrama(aktivitas, koleksiNada, analisisNada)
     private var berkasDipilih: CompletableDeferred<Uri?>? = null
 
     init {
@@ -88,9 +91,15 @@ class LayananJembatan(private val aktivitas: AktivitasUtama, pengirim: BinaryMes
             "ambilSemuaNada" ->
                 return PemetaJson.keLarik(koleksiNada.semua(), PemetaJson::keJson).toString()
             "pilihNada" -> return pilihNada()
+            "susunPola" -> {
+                val (idNada, pengaturan) = nadaDanGetar(panggilan)
+                val pola = analisisNada.pola(idNada, pengaturan)
+                return PemetaJson.keLarik(pola.hentakan, PemetaJson::keJson).toString()
+            }
             "mulaiPratinjau" -> {
                 if (LayananDering.tahapBerjalan.value != null) throw KesalahanGugah(KodeKesalahan.SESI_AKTIF)
-                pratinjau.mulai(teks(panggilan), bertahap = false)
+                val (idNada, pengaturan) = nadaDanGetar(panggilan)
+                pratinjau.mulai(idNada, pengaturan, bertahap = false)
             }
             "hentikanPratinjau" -> hentikanPratinjau()
             "pakaiJalanDarurat" -> {
@@ -109,6 +118,13 @@ class LayananJembatan(private val aktivitas: AktivitasUtama, pengirim: BinaryMes
 
     private fun teks(panggilan: MethodCall): String = panggilan.arguments<String>().orEmpty()
 
+    private fun nadaDanGetar(panggilan: MethodCall): Pair<String, PengaturanGetar> {
+        val json = JSONObject(teks(panggilan))
+        val idNada = json.getString("idNada")
+        if (!koleksiNada.ada(idNada)) throw KesalahanGugah(KodeKesalahan.NADA_TIDAK_ADA)
+        return idNada to PemetaJson.pengaturanGetar(json.getJSONObject("pengaturan"))
+    }
+
     private fun simpanAlarm(masukan: Alarm): Alarm {
         tolakBilaSesiAktif(masukan.id)
         if (masukan.aktif && !pemeriksa.syaratWajibLengkap()) {
@@ -121,6 +137,8 @@ class LayananJembatan(private val aktivitas: AktivitasUtama, pengirim: BinaryMes
             )
         penyimpanan.simpanAlarm(alarm)
         penjadwal.jadwalkanUlang()
+        // Dianalisis sekarang supaya getarannya langsung cocok saat alarm berbunyi.
+        lingkup.launch { analisisNada.energi(alarm.idNada) }
         koleksiNada.hapusYangTidakDipakai(penyimpanan.ambilSemuaAlarm().map { it.idNada }.toSet())
         return alarm
     }

@@ -13,9 +13,11 @@ import android.util.Log
 import id.gugah.data.CatatanBangun
 import id.gugah.data.HasilSesi
 import id.gugah.data.KoleksiNada
+import id.gugah.data.PengaturanGetar
 import id.gugah.data.PenyimpananGugah
 import id.gugah.data.SesiDering
 import id.gugah.data.Tahap
+import id.gugah.getaran.AnalisisNada
 import id.gugah.jadwal.PenjadwalAlarm
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -43,7 +45,9 @@ class LayananDering : Service() {
         penyimpanan = PenyimpananGugah(this)
         penjadwal = PenjadwalAlarm(this)
         penjagaVolume = PenjagaVolume(this)
-        pengeluarIrama = PengeluarIrama(this, KoleksiNada(this, penyimpanan))
+        val koleksiNada = KoleksiNada(this, penyimpanan)
+        pengeluarIrama =
+            PengeluarIrama(this, koleksiNada, AnalisisNada(this, koleksiNada, penyimpanan))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -88,7 +92,8 @@ class LayananDering : Service() {
         penunda.postDelayed({ akhiri(Pemicu.BATAS_BUNYI) }, sisaMs)
         penjagaVolume.jaga()
         val alarm = penyimpanan.cariAlarm(sesiBaru.idAlarm)
-        pengeluarIrama.mulai(alarm?.idNada, bertahap = true)
+        val pengaturan = alarm?.pengaturanGetar ?: PengaturanGetar.BAWAAN
+        pengeluarIrama.mulai(alarm?.idNada, pengaturan, bertahap = true)
         siaran.value = sesiBaru.tahap
         Log.i(LABEL_LOG, "Alarm ${sesiBaru.idAlarm} berbunyi, sesi sejak ${sesiBaru.mulaiSesi}")
     }
