@@ -32,9 +32,6 @@ abstract final class Warna {
     end: Alignment.bottomCenter,
     colors: [Color(0xFFFFFFFF), Color(0xFFC9DCD8)],
   );
-  static const angkaRedup = LinearGradient(
-    colors: [Color(0x73DCEAE7), Color(0x73DCEAE7)],
-  );
 
   /// Pengganti saat HP tidak mendukung shader.
   static const langitPolos = LinearGradient(

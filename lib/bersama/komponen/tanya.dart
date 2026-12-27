@@ -42,13 +42,11 @@ Future<bool> tanya(
                     teks: setuju,
                     saatDitekan: () => Navigator.of(context).pop(true),
                   ),
-                  Kaca(
-                    sudut: Jarak.tinggiTombol / 2,
-                    saatDiketuk: () => Navigator.of(context).pop(false),
-                    child: SizedBox(
-                      height: Jarak.tinggiTombol,
-                      child: Center(child: Text(tolak, style: Huruf.tombol)),
-                    ),
+                  TombolUtama(
+                    teks: tolak,
+                    saatDitekan: () => Navigator.of(context).pop(false),
+                    isi: Warna.isiKaca,
+                    warnaTeks: Warna.teks,
                   ),
                 ],
               ),

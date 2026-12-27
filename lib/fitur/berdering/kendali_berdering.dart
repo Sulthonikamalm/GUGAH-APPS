@@ -12,16 +12,16 @@ class KendaliBerdering extends ChangeNotifier {
   static const lamaJalanDarurat = Duration(seconds: 60);
 
   final Jembatan _jembatan;
-  StreamSubscription<KeadaanDering?>? _langganan;
-  KeadaanDering? _keadaan;
+  StreamSubscription<bool>? _langganan;
+  bool _sedangBerdering = false;
   KodeKesalahan? _kesalahan;
 
-  bool get sedangBerdering => _keadaan != null;
+  bool get sedangBerdering => _sedangBerdering;
   KodeKesalahan? get kesalahan => _kesalahan;
 
   void pantau() {
-    _langganan = _jembatan.pantauDering().listen((keadaan) {
-      _keadaan = keadaan;
+    _langganan = _jembatan.pantauDering().listen((berdering) {
+      _sedangBerdering = berdering;
       _kesalahan = null;
       notifyListeners();
     });

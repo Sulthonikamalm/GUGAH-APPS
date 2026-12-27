@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../kaca/kaca.dart';
 import '../teks.dart';
 import '../tema.dart';
+import 'tombol_utama.dart';
 
 /// Tombol yang baru bekerja setelah ditahan penuh. Jari terangkat berarti mulai dari nol.
 class TombolTahan extends StatefulWidget {
@@ -81,19 +81,11 @@ class _TombolTahanState extends State<TombolTahan>
           scale: ditahan ? 1.04 : 1,
           duration: Durations.medium4,
           curve: Curves.easeOutBack,
-          child: Kaca(
+          child: TombolUtama(
+            teks: ditahan ? Teks.janganLepas : widget.teks,
+            saatDitekan: null,
             isi: Warna.isiKacaTahan,
-            sudut: Jarak.tinggiTombol / 2,
-            child: SizedBox(
-              height: Jarak.tinggiTombol,
-              width: double.infinity,
-              child: Center(
-                child: Text(
-                  ditahan ? Teks.janganLepas : widget.teks,
-                  style: Huruf.tombol,
-                ),
-              ),
-            ),
+            warnaTeks: Warna.teks,
           ),
         ),
       ),

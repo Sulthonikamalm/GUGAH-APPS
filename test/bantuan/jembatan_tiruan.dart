@@ -50,9 +50,8 @@ class JembatanTiruan {
     'simpanAlarm': jsonEncode((contohData['alarm'] as List).first),
   };
 
-  void siarkanDering({required bool berdering}) => _saluran.success(
-    berdering ? jsonEncode(contohData['keadaanDering']) : null,
-  );
+  void siarkanDering({required bool berdering}) =>
+      _saluran.success(berdering ? 'GOYANG' : null);
 
   Json isiTerakhir(String perintah) =>
       jsonDecode(

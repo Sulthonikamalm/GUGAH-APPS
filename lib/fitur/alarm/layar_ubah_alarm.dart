@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../../bersama/kaca/kaca.dart';
 import '../../bersama/kaca/langit.dart';
 import '../../bersama/komponen/baris_informasi.dart';
-import '../../bersama/komponen/daftar_memudar.dart';
+import '../../bersama/komponen/kabarkan.dart';
+import '../../bersama/komponen/kerangka_layar.dart';
 import '../../bersama/komponen/tanya.dart';
 import '../../bersama/komponen/tombol_utama.dart';
 import '../../bersama/teks.dart';
@@ -82,9 +83,7 @@ class _LayarUbahAlarmState extends State<LayarUbahAlarm> {
       return;
     }
     setState(() => _sibuk = false);
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(Teks.kesalahan(kesalahan))));
+    kabarkanKesalahan(context, kesalahan);
   }
 
   Future<void> _pilihNada() async {
@@ -116,50 +115,19 @@ class _LayarUbahAlarmState extends State<LayarUbahAlarm> {
     return PopScope(
       canPop: !_berubah,
       onPopInvokedWithResult: _cobaKeluar,
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(Jarak.sedang),
-                child: Row(
-                  spacing: Jarak.sedang,
-                  children: [
-                    TombolBundar(
-                      ikon: Icons.arrow_back_rounded,
-                      nama: Teks.kembali,
-                      saatDitekan: () => Navigator.of(context).maybePop(),
-                    ),
-                    Expanded(
-                      child: Text(
-                        baru ? Teks.alarmBaru : Teks.ubahAlarm,
-                        style: Huruf.judul,
-                      ),
-                    ),
-                    if (!baru)
-                      TombolBundar(
-                        ikon: Icons.delete_outline_rounded,
-                        nama: Teks.hapusAlarm,
-                        saatDitekan: _sibuk ? null : _hapus,
-                      ),
-                  ],
-                ),
+      child: KerangkaLayar(
+        judul: baru ? Teks.alarmBaru : Teks.ubahAlarm,
+        pendamping: baru
+            ? null
+            : TombolBundar(
+                ikon: Icons.delete_outline_rounded,
+                nama: Teks.hapusAlarm,
+                saatDitekan: _sibuk ? null : _hapus,
               ),
-              Expanded(child: DaftarMemudar(child: _isian())),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Jarak.tepi,
-                  Jarak.sedang,
-                  Jarak.tepi,
-                  Jarak.sedang,
-                ),
-                child: TombolUtama(
-                  teks: Teks.simpanAlarm,
-                  saatDitekan: _sibuk ? null : _simpan,
-                ),
-              ),
-            ],
-          ),
+        isi: _isian(),
+        tombol: TombolUtama(
+          teks: Teks.simpanAlarm,
+          saatDitekan: _sibuk ? null : _simpan,
         ),
       ),
     );

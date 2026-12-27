@@ -167,32 +167,6 @@ class Nada {
   final bool bawaan;
 }
 
-enum Tahap {
-  terjadwal('TERJADWAL'),
-  goyang('GOYANG'),
-  langkah('LANGKAH'),
-  jedaCek('JEDA_CEK'),
-  cekUlang('CEK_ULANG'),
-  selesai('SELESAI');
-
-  const Tahap(this.kode);
-  final String kode;
-}
-
-@immutable
-class KeadaanDering {
-  KeadaanDering.dariJson(Json json)
-    : tahap = Tahap.values.firstWhere((satu) => satu.kode == json['tahap']),
-      hitungan = json['hitungan'] as int,
-      target = json['target'] as int,
-      sisaDetik = json['sisaDetik'] as int?;
-
-  final Tahap tahap;
-  final int hitungan;
-  final int target;
-  final int? sisaDetik;
-}
-
 enum JenisSyarat {
   alarmTepat('ALARM_TEPAT'),
   notifikasi('NOTIFIKASI'),
@@ -210,12 +184,10 @@ class HasilPeriksa {
     : jenis = JenisSyarat.values.firstWhere(
         (satu) => satu.kode == json['jenis'],
       ),
-      terpenuhi = json['status'] == 'TERPENUHI',
-      wajib = json['wajib'] as bool;
+      terpenuhi = json['status'] == 'TERPENUHI';
 
   final JenisSyarat jenis;
   final bool terpenuhi;
-  final bool wajib;
 }
 
 enum KodeKesalahan {

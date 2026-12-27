@@ -6,7 +6,6 @@ import '../jembatan/model.dart';
 abstract final class Teks {
   static const namaAplikasi = 'Gugah';
 
-  static const tambahAlarm = 'Alarm baru';
   static const tanpaAlarm = 'Malam ini belum ada yang membangunkan Anda.';
   static const alarmLain = 'Alarm lain';
   static const cobaLagi = 'Coba lagi';
@@ -74,6 +73,12 @@ abstract final class Teks {
         )
         .join(', ');
   }
+
+  /// Label bila ada, lalu hari berulangnya.
+  static List<String> rincian(Alarm alarm) => [
+    if (alarm.label.isNotEmpty) alarm.label,
+    ringkasanHari(alarm.hari),
+  ];
 
   static String kapan(DateTime waktu, DateTime sekarang) {
     final selisih = DateUtils.dateOnly(

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../bersama/kaca/kaca.dart';
 import '../../bersama/komponen/baris_informasi.dart';
-import '../../bersama/komponen/daftar_memudar.dart';
+import '../../bersama/komponen/kabarkan.dart';
+import '../../bersama/komponen/kerangka_layar.dart';
 import '../../bersama/komponen/tombol_utama.dart';
 import '../../bersama/teks.dart';
 import '../../bersama/tema.dart';
@@ -57,53 +58,19 @@ class _LayarPilihNadaState extends State<LayarPilihNada> {
   }
 
   void _kabarkan(KodeKesalahan? kesalahan) {
-    if (kesalahan == null || !mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(Teks.kesalahan(kesalahan))));
+    if (kesalahan != null && mounted) kabarkanKesalahan(context, kesalahan);
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(Jarak.sedang),
-            child: Row(
-              spacing: Jarak.sedang,
-              children: [
-                TombolBundar(
-                  ikon: Icons.arrow_back_rounded,
-                  nama: Teks.kembali,
-                  saatDitekan: () => Navigator.of(context).pop(),
-                ),
-                const Expanded(child: Text(Teks.pilihNada, style: Huruf.judul)),
-              ],
-            ),
-          ),
-          Expanded(
-            child: DaftarMemudar(
-              child: ListenableBuilder(
-                listenable: widget.kendali,
-                builder: (context, _) => _daftar(),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Jarak.tepi,
-              Jarak.sedang,
-              Jarak.tepi,
-              Jarak.sedang,
-            ),
-            child: TombolUtama(
-              teks: Teks.pakaiNada,
-              saatDitekan: () => Navigator.of(context).pop(_idTerpilih),
-            ),
-          ),
-        ],
-      ),
+  Widget build(BuildContext context) => KerangkaLayar(
+    judul: Teks.pilihNada,
+    isi: ListenableBuilder(
+      listenable: widget.kendali,
+      builder: (context, _) => _daftar(),
+    ),
+    tombol: TombolUtama(
+      teks: Teks.pakaiNada,
+      saatDitekan: () => Navigator.of(context).pop(_idTerpilih),
     ),
   );
 

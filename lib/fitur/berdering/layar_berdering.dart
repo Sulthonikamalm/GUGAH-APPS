@@ -1,9 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../../bersama/kaca/langit.dart';
 import '../../bersama/komponen/angka_cair.dart';
+import '../../bersama/komponen/per_menit.dart';
 import '../../bersama/komponen/tombol_tahan.dart';
 import '../../bersama/teks.dart';
 import '../../bersama/tema.dart';
@@ -98,6 +97,7 @@ class _Angka extends StatelessWidget {
   const _Angka({required this.kemajuan});
 
   static const _tinggi = 176.0;
+  static const _tebal = 0.07;
 
   final double kemajuan;
 
@@ -116,8 +116,14 @@ class _Angka extends StatelessWidget {
               key: ValueKey(ditahan),
               fit: BoxFit.scaleDown,
               child: ditahan
-                  ? AngkaCair('$sisa', tinggi: _tinggi, tebal: 0.07)
-                  : const _JamSekarang(tinggi: _tinggi),
+                  ? AngkaCair('$sisa', tinggi: _tinggi, tebal: _tebal)
+                  : PerMenit(
+                      isi: (sekarang) => AngkaCair(
+                        Teks.waktu(sekarang.hour, sekarang.minute),
+                        tinggi: _tinggi,
+                        tebal: _tebal,
+                      ),
+                    ),
             ),
           ),
         ),
@@ -130,40 +136,4 @@ class _Angka extends StatelessWidget {
       ],
     );
   }
-}
-
-class _JamSekarang extends StatefulWidget {
-  const _JamSekarang({required this.tinggi});
-
-  final double tinggi;
-
-  @override
-  State<_JamSekarang> createState() => _JamSekarangState();
-}
-
-class _JamSekarangState extends State<_JamSekarang> {
-  late final Timer _detak;
-  DateTime _sekarang = DateTime.now();
-
-  @override
-  void initState() {
-    super.initState();
-    _detak = Timer.periodic(const Duration(seconds: 1), (_) {
-      final baru = DateTime.now();
-      if (baru.minute != _sekarang.minute) setState(() => _sekarang = baru);
-    });
-  }
-
-  @override
-  void dispose() {
-    _detak.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AngkaCair(
-    Teks.waktu(_sekarang.hour, _sekarang.minute),
-    tinggi: widget.tinggi,
-    tebal: 0.07,
-  );
 }

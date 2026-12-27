@@ -3,27 +3,32 @@ import 'package:flutter/material.dart';
 import '../kaca/kaca.dart';
 import '../tema.dart';
 
-/// Satu tindakan utama per layar, berupa kaca berisi cahaya ufuk.
+/// Tombol selebar layar. Bawaannya kaca berisi cahaya ufuk untuk tindakan utama.
 class TombolUtama extends StatelessWidget {
-  const TombolUtama({required this.teks, required this.saatDitekan, super.key});
+  const TombolUtama({
+    required this.teks,
+    required this.saatDitekan,
+    this.isi = Warna.isiAksen,
+    this.warnaTeks = Warna.diAtasAksen,
+    super.key,
+  });
 
   final String teks;
 
-  /// Kosong berarti sedang sibuk dan tekanan diabaikan.
+  /// Kosong berarti tekanan diabaikan, misalnya saat sibuk.
   final VoidCallback? saatDitekan;
+  final Color isi;
+  final Color warnaTeks;
 
   @override
   Widget build(BuildContext context) => Kaca(
     saatDiketuk: saatDitekan,
-    isi: Warna.isiAksen,
+    isi: isi,
     sudut: Jarak.tinggiTombol / 2,
     child: SizedBox(
       height: Jarak.tinggiTombol,
       child: Center(
-        child: Text(
-          teks,
-          style: Huruf.tombol.copyWith(color: Warna.diAtasAksen),
-        ),
+        child: Text(teks, style: Huruf.tombol.copyWith(color: warnaTeks)),
       ),
     ),
   );

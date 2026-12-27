@@ -42,10 +42,7 @@ class KartuAlarm extends StatelessWidget {
         ),
         Expanded(
           child: Text(
-            [
-              if (alarm.label.isNotEmpty) alarm.label,
-              Teks.ringkasanHari(alarm.hari),
-            ].join('\n'),
+            Teks.rincian(alarm).join('\n'),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: Huruf.keterangan,

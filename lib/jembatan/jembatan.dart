@@ -55,12 +55,9 @@ class Jembatan {
   Future<void> bukaPengaturan(JenisSyarat jenis) =>
       _minta('bukaPengaturan', jenis.kode);
 
-  /// Kosong berarti tidak ada sesi dering yang berjalan.
-  Stream<KeadaanDering?> pantauDering() => _dering.receiveBroadcastStream().map(
-    (isi) => isi == null
-        ? null
-        : KeadaanDering.dariJson(jsonDecode(isi as String) as Json),
-  );
+  /// Bernilai benar selama sesi dering berjalan. Nilai pertama langsung dikirim.
+  Stream<bool> pantauDering() =>
+      _dering.receiveBroadcastStream().map((tahap) => tahap != null);
 
   Future<List<T>> _mintaDaftar<T>(
     String nama,

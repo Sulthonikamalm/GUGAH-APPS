@@ -4,6 +4,7 @@ import '../../bersama/kaca/kaca.dart';
 import '../../bersama/kaca/langit.dart';
 import '../../bersama/komponen/baris_informasi.dart';
 import '../../bersama/komponen/daftar_memudar.dart';
+import '../../bersama/komponen/kabarkan.dart';
 import '../../bersama/komponen/tombol_utama.dart';
 import '../../bersama/teks.dart';
 import '../../bersama/tema.dart';
@@ -67,10 +68,7 @@ class _LayarDaftarAlarmState extends State<LayarDaftarAlarm> {
 
   Future<void> _ubahAktif(Alarm alarm, bool aktif) async {
     final kesalahan = await widget.kendali.simpan(alarm.salin(aktif: aktif));
-    if (kesalahan == null || !mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(Teks.kesalahan(kesalahan))));
+    if (kesalahan != null && mounted) kabarkanKesalahan(context, kesalahan);
   }
 
   @override
@@ -191,7 +189,7 @@ class _Isi extends StatelessWidget {
           right: Jarak.tepi,
           bottom: Jarak.sedang,
           child: TombolUtama(
-            teks: Teks.tambahAlarm,
+            teks: Teks.alarmBaru,
             saatDitekan: () => saatDiketuk(null),
           ),
         ),

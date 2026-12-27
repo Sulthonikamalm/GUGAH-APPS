@@ -8,7 +8,6 @@ class AngkaCair extends StatelessWidget {
     this.teks, {
     required this.tinggi,
     this.tebal = 0.085,
-    this.redup = false,
     super.key,
   });
 
@@ -18,11 +17,10 @@ class AngkaCair extends StatelessWidget {
 
   /// Tebal goresan terhadap tinggi angka.
   final double tebal;
-  final bool redup;
 
   @override
   Widget build(BuildContext context) {
-    final pelukis = _PelukisAngka(teks, tebal, redup);
+    final pelukis = _PelukisAngka(teks, tebal);
     return Semantics(
       label: teks,
       child: CustomPaint(size: pelukis.ukuran(tinggi), painter: pelukis),
@@ -31,13 +29,12 @@ class AngkaCair extends StatelessWidget {
 }
 
 class _PelukisAngka extends CustomPainter {
-  const _PelukisAngka(this.teks, this.tebal, this.redup);
+  const _PelukisAngka(this.teks, this.tebal);
 
   static const _jarakAntar = 21.0;
 
   final String teks;
   final double tebal;
-  final bool redup;
 
   double get _goresan => tebal * 100;
 
@@ -57,9 +54,7 @@ class _PelukisAngka extends CustomPainter {
       ..strokeWidth = _goresan
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
-      ..shader = (redup ? Warna.angkaRedup : Warna.angkaKaca).createShader(
-        bidang,
-      );
+      ..shader = Warna.angkaKaca.createShader(bidang);
     final kilap = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = _goresan * 0.16
@@ -72,21 +67,19 @@ class _PelukisAngka extends CustomPainter {
       ..translate(_goresan / 2, _goresan / 2);
     for (final satu in teks.split('')) {
       final bentuk = _bentuk[satu]!;
-      kanvas.drawPath(bentuk.jalur, badan);
-      if (!redup) {
-        kanvas
-          ..save()
-          ..translate(-_goresan * 0.2, -_goresan * 0.2)
-          ..drawPath(bentuk.jalur, kilap)
-          ..restore();
-      }
-      kanvas.translate(bentuk.lebar + _jarakAntar, 0);
+      kanvas
+        ..drawPath(bentuk.jalur, badan)
+        ..save()
+        ..translate(-_goresan * 0.2, -_goresan * 0.2)
+        ..drawPath(bentuk.jalur, kilap)
+        ..restore()
+        ..translate(bentuk.lebar + _jarakAntar, 0);
     }
   }
 
   @override
   bool shouldRepaint(_PelukisAngka lama) =>
-      teks != lama.teks || tebal != lama.tebal || redup != lama.redup;
+      teks != lama.teks || tebal != lama.tebal;
 }
 
 typedef _Bentuk = ({double lebar, Path jalur});

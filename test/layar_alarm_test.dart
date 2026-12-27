@@ -97,7 +97,7 @@ void main() {
     penguji,
   ) async {
     await buka(penguji);
-    await penguji.tap(find.text(Teks.tambahAlarm));
+    await penguji.tap(find.text(Teks.alarmBaru));
     await penguji.pumpAndSettle();
     await penguji.tap(find.text('Rab'));
     await penguji.pumpAndSettle();
@@ -118,7 +118,7 @@ void main() {
     expect(isi['id'], '');
     expect(isi['hari'], [1, 3]);
     expect(isi['idNada'], 'n1');
-    expect(find.text(Teks.tambahAlarm), findsOne);
+    expect(find.text(Teks.alarmBaru), findsOne);
   });
 
   testWidgets('keluar dengan perubahan meminta konfirmasi', (penguji) async {
@@ -133,7 +133,7 @@ void main() {
 
     await penguji.tap(find.text(Teks.buang));
     await penguji.pumpAndSettle();
-    expect(find.text(Teks.tambahAlarm), findsOne);
+    expect(find.text(Teks.alarmBaru), findsOne);
     expect(tiruan.dipanggil('simpanAlarm'), isFalse);
   });
 
@@ -147,7 +147,7 @@ void main() {
     await penguji.tap(find.text(Teks.hapus));
     await penguji.pumpAndSettle();
     expect(tiruan.dipanggil('hapusAlarm'), isTrue);
-    expect(find.text(Teks.tambahAlarm), findsOne);
+    expect(find.text(Teks.alarmBaru), findsOne);
   });
 
   testWidgets('huruf HP yang diperbesar tidak membuat isi meluber', (
