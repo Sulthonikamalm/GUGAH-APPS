@@ -11,20 +11,22 @@ data class Alarm(
     val aktif: Boolean,
     val idNada: String,
     val pengaturanGetar: PengaturanGetar,
-    val targetGoyangan: Int,
-    val targetLangkah: Int,
+    /** Target setiap tantangan yang dipilih, selalu paling sedikit satu. */
+    val tantangan: Map<Tahap, Int>,
     val disimpanPada: Long,
 ) {
     init {
         require(jam in 0..23 && menit in 0..59) { "Jam alarm tidak sah: $jam.$menit" }
         require(hari.all { it in 1..7 }) { "Hari alarm tidak sah: $hari" }
+        require(tantangan.isNotEmpty() && Tahap.TANTANGAN.containsAll(tantangan.keys)) {
+            "Tantangan alarm tidak sah: $tantangan"
+        }
     }
 
     val sekaliPakai get() = hari.isEmpty()
 
     companion object {
-        const val TARGET_GOYANGAN = 20
-        const val TARGET_LANGKAH = 30
+        val TANTANGAN_BAWAAN = mapOf(Tahap.GOYANG to 20, Tahap.LANGKAH to 30)
     }
 }
 
@@ -51,7 +53,24 @@ data class Hentakan(val mulaiMs: Long, val durasiMs: Long, val kekuatan: Int)
 
 data class Nada(val id: String, val nama: String, val durasiMs: Long, val bawaan: Boolean)
 
-enum class Tahap { TERJADWAL, GOYANG, LANGKAH, JEDA_CEK, CEK_ULANG, SELESAI }
+enum class Tahap {
+    TERJADWAL,
+    GOYANG,
+    HITUNG,
+    BOLA,
+    LANGKAH,
+    JEDA_CEK,
+    CEK_ULANG,
+    SELESAI;
+
+    /** Dikerjakan dengan jari di layar, bukan dibaca dari sensor. */
+    val diLayar get() = this == HITUNG || this == BOLA
+
+    companion object {
+        /** Urutan pengerjaannya. Berjalan selalu terakhir, supaya pemilik selesai di luar kasur. */
+        val TANTANGAN = listOf(GOYANG, HITUNG, BOLA, LANGKAH)
+    }
+}
 
 /**
  * `tenggat` adalah akhir jeda atau batas menjawab cek ulang.

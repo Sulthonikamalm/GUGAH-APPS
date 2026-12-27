@@ -86,8 +86,8 @@ class PemutarNada(
         return false
     }
 
-    fun redam(aktif: Boolean) {
-        peredam = if (aktif) VOLUME_REDAM else 1f
+    fun redam(bagian: Float) {
+        peredam = bagian
         terapkanVolume()
     }
 
@@ -105,7 +105,6 @@ class PemutarNada(
         const val LABEL_LOG = "Gugah.Nada"
         const val VOLUME_AWAL = 0.3f
         const val VOLUME_PENUH = 1f
-        const val VOLUME_REDAM = 0.5f
         const val LAMA_NAIK_MS = 15_000L
         const val SELANG_NAIK_MS = 500L
         const val JEDA_CADANGAN_MS = 500L

@@ -58,6 +58,10 @@ class NotifikasiDering(private val layanan: Service) {
         when (keadaan?.tahap) {
             Tahap.GOYANG ->
                 layanan.getString(R.string.notifikasi_goyang, keadaan.hitungan, keadaan.target)
+            Tahap.HITUNG ->
+                layanan.getString(R.string.notifikasi_hitung, keadaan.hitungan, keadaan.target)
+            Tahap.BOLA ->
+                layanan.getString(R.string.notifikasi_bola, keadaan.hitungan, keadaan.target)
             Tahap.LANGKAH ->
                 layanan.getString(R.string.notifikasi_langkah, keadaan.hitungan, keadaan.target)
             Tahap.JEDA_CEK -> layanan.getString(R.string.notifikasi_jeda)

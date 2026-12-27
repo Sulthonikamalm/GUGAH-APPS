@@ -116,6 +116,10 @@ class LayananJembatan(private val aktivitas: AktivitasUtama, pengirim: BinaryMes
                 perintahkan(LayananDering.jalanDarurat(aktivitas)) { it != Tahap.JEDA_CEK }
             "jawabCekUlang" ->
                 perintahkan(LayananDering.jawabCekUlang(aktivitas)) { it == Tahap.CEK_ULANG }
+            "laporkanTantangan" ->
+                perintahkan(LayananDering.laporkan(aktivitas, teks(panggilan) == JAWABAN_BENAR)) {
+                    it.diLayar
+                }
             "periksaKesiapan" ->
                 return PemetaJson.keLarik(pemeriksa.periksa(), PemetaJson::keJson).toString()
             "bukaPengaturan" -> {
@@ -202,5 +206,6 @@ class LayananJembatan(private val aktivitas: AktivitasUtama, pengirim: BinaryMes
 
     private companion object {
         const val LABEL_LOG = "Gugah.Jembatan"
+        const val JAWABAN_BENAR = "BENAR"
     }
 }

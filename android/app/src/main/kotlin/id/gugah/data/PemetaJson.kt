@@ -16,8 +16,7 @@ object PemetaJson {
             .put("aktif", alarm.aktif)
             .put("idNada", alarm.idNada)
             .put("pengaturanGetar", keJson(alarm.pengaturanGetar))
-            .put("targetGoyangan", alarm.targetGoyangan)
-            .put("targetLangkah", alarm.targetLangkah)
+            .put("tantangan", JSONObject(alarm.tantangan.mapKeys { (tahap, _) -> tahap.name }))
             .put("disimpanPada", alarm.disimpanPada)
 
     fun alarm(json: JSONObject) =
@@ -31,10 +30,19 @@ object PemetaJson {
             aktif = json.getBoolean("aktif"),
             idNada = json.getString("idNada"),
             pengaturanGetar = pengaturanGetar(json.getJSONObject("pengaturanGetar")),
-            targetGoyangan = json.getInt("targetGoyangan"),
-            targetLangkah = json.getInt("targetLangkah"),
+            tantangan = tantangan(json),
             disimpanPada = json.getLong("disimpanPada"),
         )
+
+    private fun tantangan(json: JSONObject): Map<Tahap, Int> {
+        val isi = json.optJSONObject("tantangan")
+        // Alarm versi lama selalu memakai goyangan lalu langkah.
+            ?: return mapOf(
+                Tahap.GOYANG to json.getInt("targetGoyangan"),
+                Tahap.LANGKAH to json.getInt("targetLangkah"),
+            )
+        return isi.keys().asSequence().associate { Tahap.valueOf(it) to isi.getInt(it) }
+    }
 
     private fun keJson(pengaturan: PengaturanGetar): JSONObject =
         JSONObject()

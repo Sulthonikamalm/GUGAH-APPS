@@ -26,6 +26,7 @@ class PembacaSensor(
 
     fun mulai(tahapBaru: Tahap) {
         berhenti()
+        if (tahapBaru.diLayar) return
         tahap = tahapBaru
         saringan = SaringanGerak()
         penghitungGoyangan = PenghitungGoyangan()

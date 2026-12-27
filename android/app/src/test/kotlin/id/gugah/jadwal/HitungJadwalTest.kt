@@ -28,8 +28,7 @@ class HitungJadwalTest {
             aktif = true,
             idNada = "gugah",
             pengaturanGetar = PengaturanGetar(4, 3, emptyList()),
-            targetGoyangan = 20,
-            targetLangkah = 30,
+            tantangan = Alarm.TANTANGAN_BAWAAN,
             disimpanPada = waktu(disimpan),
         )
 

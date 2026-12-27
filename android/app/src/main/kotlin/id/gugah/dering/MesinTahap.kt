@@ -1,10 +1,9 @@
 package id.gugah.dering
 
+import id.gugah.data.HasilSesi
 import id.gugah.data.Tahap
 import id.gugah.data.Tahap.CEK_ULANG
-import id.gugah.data.Tahap.GOYANG
 import id.gugah.data.Tahap.JEDA_CEK
-import id.gugah.data.Tahap.LANGKAH
 import id.gugah.data.Tahap.SELESAI
 import id.gugah.data.Tahap.TERJADWAL
 import id.gugah.dering.Pemicu.BATAS_BUNYI
@@ -27,20 +26,28 @@ enum class Pemicu {
 
 /** Tabel transisi resmi. Pasangan yang tidak tercantum ditolak dengan hasil kosong. */
 object MesinTahap {
-    private val transisi =
-        mapOf(
-            (TERJADWAL to WAKTU_TIBA) to GOYANG,
-            (GOYANG to TARGET_TERCAPAI) to LANGKAH,
-            (LANGKAH to TARGET_TERCAPAI) to JEDA_CEK,
-            (JEDA_CEK to JEDA_HABIS) to CEK_ULANG,
-            (CEK_ULANG to DIJAWAB) to SELESAI,
-            (CEK_ULANG to TIDAK_DIJAWAB) to GOYANG,
-            (GOYANG to BATAS_BUNYI) to SELESAI,
-            (LANGKAH to BATAS_BUNYI) to SELESAI,
-            (GOYANG to JALAN_DARURAT) to SELESAI,
-            (LANGKAH to JALAN_DARURAT) to SELESAI,
-            (CEK_ULANG to JALAN_DARURAT) to SELESAI,
-        )
+    /** @param tantangan tantangan yang dipilih untuk alarm ini, urut pengerjaannya. */
+    fun pindah(dari: Tahap, pemicu: Pemicu, tantangan: List<Tahap>): Tahap? =
+        transisi(tantangan)[dari to pemicu]
 
-    fun pindah(dari: Tahap, pemicu: Pemicu): Tahap? = transisi[dari to pemicu]
+    /** Catatan riwayat untuk sesi yang berakhir karena [pemicu]. */
+    fun hasil(pemicu: Pemicu): HasilSesi =
+        when (pemicu) {
+            DIJAWAB -> HasilSesi.BANGUN
+            JALAN_DARURAT -> HasilSesi.DARURAT
+            else -> HasilSesi.TIDAK_TERBANGUN
+        }
+
+    private fun transisi(tantangan: List<Tahap>) = buildMap {
+        put(TERJADWAL to WAKTU_TIBA, tantangan.first())
+        (tantangan + JEDA_CEK).zipWithNext { ini, berikutnya ->
+            put(ini to TARGET_TERCAPAI, berikutnya)
+            put(ini to BATAS_BUNYI, SELESAI)
+            put(ini to JALAN_DARURAT, SELESAI)
+        }
+        put(JEDA_CEK to JEDA_HABIS, CEK_ULANG)
+        put(CEK_ULANG to DIJAWAB, SELESAI)
+        put(CEK_ULANG to TIDAK_DIJAWAB, tantangan.first())
+        put(CEK_ULANG to JALAN_DARURAT, SELESAI)
+    }
 }

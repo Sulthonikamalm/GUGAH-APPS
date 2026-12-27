@@ -27,7 +27,7 @@ class PengeluarIrama(
     private val lingkup = MainScope()
     private var penyusunan: Job? = null
     private var idBerbunyi: String? = null
-    private var teredam = false
+    private var peredam = SUARA_PENUH
 
     /**
      * Bila nada yang sama sedang berbunyi, hanya getarannya yang diganti.
@@ -45,12 +45,13 @@ class PengeluarIrama(
         penyusunan = lingkup.launch { penggetarIrama.gunakan(analisisNada.pola(id, pengaturan)) }
     }
 
-    /** Menghentikan getaran dan mengecilkan suara, atau mengembalikannya. */
-    fun redam(aktif: Boolean) {
-        if (aktif == teredam || idBerbunyi == null) return
-        teredam = aktif
-        pemutarNada.redam(aktif)
-        if (aktif) penggetarIrama.jeda() else penggetarIrama.lanjutkan()
+    /** @param bagian volume yang tersisa. Di bawah [SUARA_PENUH] getarannya ikut berhenti. */
+    fun redam(bagian: Float) {
+        if (bagian == peredam || idBerbunyi == null) return
+        val sudahJeda = peredam < SUARA_PENUH
+        peredam = bagian
+        pemutarNada.redam(bagian)
+        if (bagian == SUARA_PENUH) penggetarIrama.lanjutkan() else if (!sudahJeda) penggetarIrama.jeda()
     }
 
     fun ketuk() = penggetarIrama.ketuk()
@@ -58,9 +59,13 @@ class PengeluarIrama(
     fun berhenti() {
         if (idBerbunyi == null) return
         idBerbunyi = null
-        teredam = false
+        peredam = SUARA_PENUH
         penyusunan?.cancel()
         penggetarIrama.berhenti()
         pemutarNada.berhenti()
+    }
+
+    companion object {
+        const val SUARA_PENUH = 1f
     }
 }
