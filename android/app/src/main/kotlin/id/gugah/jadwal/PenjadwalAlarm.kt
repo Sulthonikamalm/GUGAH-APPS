@@ -13,6 +13,7 @@ import id.gugah.data.DataRusak
 import id.gugah.data.JadwalBerikutnya
 import id.gugah.data.PenyimpananGugah
 import id.gugah.data.SesiDering
+import java.io.IOException
 import java.time.ZoneId
 import java.util.Date
 
@@ -21,10 +22,15 @@ class PenjadwalAlarm(private val konteks: Context) {
     private val pengelolaAlarm = konteks.getSystemService(AlarmManager::class.java)
     private val penyimpanan = PenyimpananGugah(konteks)
 
-    /** Memasang ulang semua alarm aktif. Aman dipanggil berkali-kali. */
-    fun jadwalkanUlang() {
+    /**
+     * Memasang ulang semua alarm aktif. Aman dipanggil berkali-kali.
+     *
+     * [sesiBerakhir] diisi saat sesi baru selesai, supaya alarmnya tidak langsung berbunyi lagi
+     * walaupun riwayatnya gagal ditulis karena ruang HP penuh.
+     */
+    fun jadwalkanUlang(sesiBerakhir: Long = 0L) {
         val sesi = penyimpanan.ambilSesi()
-        val hitung = penghitung(sesi)
+        val hitung = penghitung(sesi, sesiBerakhir)
         val semuaAlarm =
             try {
                 penyimpanan.ambilSemuaAlarm()
@@ -39,7 +45,7 @@ class PenjadwalAlarm(private val konteks: Context) {
 
     /** @throws DataRusak saat daftar alarm tidak terbaca. */
     fun jadwalBerikutnya(): JadwalBerikutnya? {
-        val hitung = penghitung(penyimpanan.ambilSesi())
+        val hitung = penghitung(penyimpanan.ambilSesi(), sesiBerakhir = 0L)
         return penyimpanan.ambilSemuaAlarm()
             .filter { it.aktif }
             .mapNotNull { alarm -> hitung(alarm)?.let { JadwalBerikutnya(alarm.id, it) } }
@@ -57,11 +63,10 @@ class PenjadwalAlarm(private val konteks: Context) {
     fun batalkan(idAlarm: String) = pengelolaAlarm.cancel(pemicu(idAlarm))
 
     /** Sesi dan riwayat dibaca sekali saja untuk semua alarm. */
-    private fun penghitung(sesi: SesiDering?): (Alarm) -> Long? {
+    private fun penghitung(sesi: SesiDering?, sesiBerakhir: Long): (Alarm) -> Long? {
         val sekarang = System.currentTimeMillis()
-        val ditanganiSampai =
-            if (sesi != null) sekarang
-            else penyimpanan.ambilRiwayat().maxOfOrNull { it.selesaiSesi } ?: 0L
+        val tercatat = penyimpanan.ambilRiwayat().maxOfOrNull { it.selesaiSesi } ?: 0L
+        val ditanganiSampai = if (sesi != null) sekarang else maxOf(sesiBerakhir, tercatat)
         val zona = ZoneId.systemDefault()
         return { alarm -> HitungJadwal.jadwalAktif(alarm, ditanganiSampai, sekarang, zona) }
     }
@@ -70,7 +75,11 @@ class PenjadwalAlarm(private val konteks: Context) {
         if (jadwal == null) {
             Log.w(LABEL_LOG, "Alarm sekali pakai ${alarm.id} sudah lewat, dinonaktifkan")
             batalkan(alarm.id)
-            penyimpanan.simpanAlarm(alarm.copy(aktif = false))
+            try {
+                penyimpanan.simpanAlarm(alarm.copy(aktif = false))
+            } catch (sebab: IOException) {
+                Log.e(LABEL_LOG, "Alarm ${alarm.id} belum tercatat nonaktif", sebab)
+            }
         } else {
             pasang(alarm.id, jadwal)
         }

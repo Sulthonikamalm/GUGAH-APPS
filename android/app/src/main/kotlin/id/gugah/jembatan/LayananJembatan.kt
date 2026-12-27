@@ -26,6 +26,7 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.IOException
 import java.util.UUID
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -78,6 +79,12 @@ class LayananJembatan(private val aktivitas: AktivitasUtama, pengirim: BinaryMes
         } catch (sebab: IOException) {
             Log.e(LABEL_LOG, "${panggilan.method} gagal menulis berkas", sebab)
             hasil.error(KodeKesalahan.RUANG_PENUH.name, null, null)
+        } catch (batal: CancellationException) {
+            throw batal
+        } catch (sebab: RuntimeException) {
+            // Kesalahan di layar pengaturan tidak boleh mematikan proses yang sama dengan dering.
+            Log.e(LABEL_LOG, "${panggilan.method} gagal", sebab)
+            hasil.error(KodeKesalahan.TIDAK_DIKENAL.name, null, null)
         }
     }
 

@@ -56,6 +56,7 @@ class PengeluarIrama(
     fun ketuk() = penggetarIrama.ketuk()
 
     fun berhenti() {
+        if (idBerbunyi == null) return
         idBerbunyi = null
         teredam = false
         penyusunan?.cancel()

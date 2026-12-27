@@ -16,6 +16,7 @@ class PemutarNada(
     private val idCadangan: String,
 ) {
     private val penunda = Handler(Looper.getMainLooper())
+    private val cobaCadangan = Runnable(::putarCadangan)
     private var pemutar: MediaPlayer? = null
     private var volume = VOLUME_PENUH
     private var peredam = 1f
@@ -25,7 +26,7 @@ class PemutarNada(
         berhenti()
         peredam = 1f
         volume = if (bertahap) VOLUME_AWAL else VOLUME_PENUH
-        if (!putar(idNada)) putar(idCadangan)
+        if (!putar(idNada)) putarCadangan()
         if (bertahap) penunda.postDelayed(::naikkan, SELANG_NAIK_MS)
     }
 
@@ -42,11 +43,21 @@ class PemutarNada(
         return ini.currentPosition.toLong()
     }
 
+    /** Dicoba terus, karena layanan media Android bisa mati dan menyala lagi kapan saja. */
+    private fun putarCadangan() {
+        if (!putar(idCadangan)) jadwalkanCadangan()
+    }
+
+    private fun jadwalkanCadangan() {
+        penunda.removeCallbacks(cobaCadangan)
+        penunda.postDelayed(cobaCadangan, JEDA_CADANGAN_MS)
+    }
+
     private fun putar(idNada: String): Boolean {
         pemutar?.release()
+        pemutar = null
         val baru = MediaPlayer()
-        pemutar = baru
-        return try {
+        try {
             baru.setAudioAttributes(atributAlarm)
             buka(idNada).use(baru::setDataSource)
             baru.isLooping = true
@@ -54,23 +65,24 @@ class PemutarNada(
             baru.setOnErrorListener { _, jenis, rincian ->
                 Log.e(LABEL_LOG, "Pemutar gagal, jenis $jenis rincian $rincian")
                 // Dialihkan lewat antrean karena pemutar tidak boleh dilepas dari panggilannya.
-                penunda.post { putar(idCadangan) }
+                jadwalkanCadangan()
                 true
             }
             baru.prepare()
             baru.start()
-            true
         } catch (sebab: IOException) {
-            catatGagal(idNada, sebab)
-        } catch (sebab: IllegalStateException) {
-            catatGagal(idNada, sebab)
-        } catch (sebab: SecurityException) {
-            catatGagal(idNada, sebab)
+            return gagal(baru, idNada, sebab)
+        } catch (sebab: RuntimeException) {
+            return gagal(baru, idNada, sebab)
         }
+        pemutar = baru
+        return true
     }
 
-    private fun catatGagal(idNada: String, sebab: Exception): Boolean {
+    /** Pemutar yang gagal dilepas, supaya getaran memakai jam sendiri dan tidak terpaku di awal. */
+    private fun gagal(pemutarGagal: MediaPlayer, idNada: String, sebab: Exception): Boolean {
         Log.e(LABEL_LOG, "Nada $idNada tidak bisa diputar", sebab)
+        pemutarGagal.release()
         return false
     }
 
@@ -96,6 +108,7 @@ class PemutarNada(
         const val VOLUME_REDAM = 0.5f
         const val LAMA_NAIK_MS = 15_000L
         const val SELANG_NAIK_MS = 500L
+        const val JEDA_CADANGAN_MS = 500L
         const val KENAIKAN = (VOLUME_PENUH - VOLUME_AWAL) * SELANG_NAIK_MS / LAMA_NAIK_MS
     }
 }

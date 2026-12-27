@@ -22,6 +22,7 @@ import id.gugah.data.Tahap
 import id.gugah.getaran.AnalisisNada
 import id.gugah.jadwal.PenjadwalAlarm
 import id.gugah.tantangan.PembacaSensor
+import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -139,7 +140,7 @@ class LayananDering : Service() {
 
     /** Setiap perubahan tahap disimpan sebelum efeknya dijalankan. */
     private fun masuk(baru: SesiDering) {
-        penyimpanan.simpanSesi(baru)
+        catat { penyimpanan.simpanSesi(baru) }
         sesi = baru
         penunda.removeCallbacksAndMessages(null)
         siarkan(baru)
@@ -181,9 +182,20 @@ class LayananDering : Service() {
             return
         }
         sesi = baru
-        if (baru.hitungan / SIMPAN_SETIAP != lama.hitungan / SIMPAN_SETIAP) penyimpanan.simpanSesi(baru)
+        if (baru.hitungan / SIMPAN_SETIAP != lama.hitungan / SIMPAN_SETIAP) {
+            catat { penyimpanan.simpanSesi(baru) }
+        }
         siarkan(baru)
         if (baru.tahap == Tahap.LANGKAH) redamSebentar()
+    }
+
+    /** Ruang HP yang penuh tidak boleh menghalangi alarm berbunyi maupun berhenti. */
+    private fun catat(tulis: () -> Unit) {
+        try {
+            tulis()
+        } catch (sebab: IOException) {
+            Log.e(LABEL_LOG, "Keadaan sesi tidak bisa disimpan", sebab)
+        }
     }
 
     private fun target(tahap: Tahap): Int =
@@ -226,22 +238,16 @@ class LayananDering : Service() {
                 Pemicu.JALAN_DARURAT -> HasilSesi.DARURAT
                 else -> HasilSesi.TIDAK_TERBANGUN
             }
-        penyimpanan.tambahCatatan(
-            CatatanBangun(
-                idAlarm = lama.idAlarm,
-                mulaiSesi = lama.mulaiSesi,
-                selesaiSesi = System.currentTimeMillis(),
-                putaran = lama.putaran,
-                hasil = hasil,
-            ),
-        )
+        val sekarang = System.currentTimeMillis()
+        val catatan = CatatanBangun(lama.idAlarm, lama.mulaiSesi, sekarang, lama.putaran, hasil)
+        catat { penyimpanan.tambahCatatan(catatan) }
         penyimpanan.cariAlarm(lama.idAlarm)?.takeIf { it.sekaliPakai }?.let {
-            penyimpanan.simpanAlarm(it.copy(aktif = false))
+            catat { penyimpanan.simpanAlarm(it.copy(aktif = false)) }
         }
         penyimpanan.hapusSesi()
         sesi = null
         hening(lama)
-        penjadwal.jadwalkanUlang()
+        penjadwal.jadwalkanUlang(sesiBerakhir = sekarang)
         Log.i(LABEL_LOG, "Sesi ${lama.idAlarm} selesai dengan hasil $hasil")
         stopSelf()
     }

@@ -14,6 +14,7 @@ class PenjagaVolume(konteks: Context) {
     val volumeSekarang get() = pengelolaAudio.getStreamVolume(AudioManager.STREAM_ALARM)
 
     fun jaga() {
+        berhenti()
         val tertinggi = pengelolaAudio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
         if (volumeSekarang != tertinggi) atur(tertinggi)
         penunda.postDelayed(::jaga, SELANG_PERIKSA_MS)
