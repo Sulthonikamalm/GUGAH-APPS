@@ -5,18 +5,30 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class MesinTahapTest {
+    /** Disalin dari tabel transisi resmi di PRD bagian 4. */
     private val resmi =
-        mapOf(
-            (Tahap.TERJADWAL to Pemicu.WAKTU_TIBA) to Tahap.GOYANG,
-            (Tahap.GOYANG to Pemicu.BATAS_BUNYI) to Tahap.SELESAI,
-            (Tahap.GOYANG to Pemicu.JALAN_DARURAT) to Tahap.SELESAI,
-        )
+        """
+        TERJADWAL WAKTU_TIBA GOYANG
+        GOYANG TARGET_TERCAPAI LANGKAH
+        LANGKAH TARGET_TERCAPAI JEDA_CEK
+        JEDA_CEK JEDA_HABIS CEK_ULANG
+        CEK_ULANG DIJAWAB SELESAI
+        CEK_ULANG TIDAK_DIJAWAB GOYANG
+        GOYANG BATAS_BUNYI SELESAI
+        LANGKAH BATAS_BUNYI SELESAI
+        GOYANG JALAN_DARURAT SELESAI
+        LANGKAH JALAN_DARURAT SELESAI
+        CEK_ULANG JALAN_DARURAT SELESAI
+        """
+            .trim().lines().map { it.trim().split(" ") }
+            .associate { (dari, pemicu, ke) -> (dari to pemicu) to ke }
 
     @Test
     fun `hanya transisi resmi yang diterima dan sisanya ditolak`() {
         for (tahap in Tahap.entries) {
             for (pemicu in Pemicu.entries) {
-                assertEquals("$tahap + $pemicu", resmi[tahap to pemicu], MesinTahap.pindah(tahap, pemicu))
+                val hasil = MesinTahap.pindah(tahap, pemicu)?.name
+                assertEquals("$tahap + $pemicu", resmi[tahap.name to pemicu.name], hasil)
             }
         }
     }

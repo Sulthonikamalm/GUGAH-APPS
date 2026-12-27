@@ -22,18 +22,22 @@ class PengeluarIrama(
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
     private val pemutarNada =
-        PemutarNada(konteks, atributAlarm, koleksiNada.sumber(KoleksiNada.ID_CADANGAN))
+        PemutarNada(atributAlarm, koleksiNada::buka, KoleksiNada.ID_CADANGAN)
     private val penggetarIrama = PenggetarIrama(konteks, atributAlarm, pemutarNada::posisiMs)
     private val lingkup = MainScope()
     private var penyusunan: Job? = null
     private var idBerbunyi: String? = null
+    private var teredam = false
 
-    /** Bila nada yang sama sedang berbunyi, hanya getarannya yang diganti. */
-    fun mulai(idNada: String?, pengaturan: PengaturanGetar, bertahap: Boolean) {
-        val id = idNada?.takeIf(koleksiNada::ada) ?: KoleksiNada.ID_CADANGAN
+    /**
+     * Bila nada yang sama sedang berbunyi, hanya getarannya yang diganti.
+     * [waktu] menentukan nada mana yang mendapat giliran.
+     */
+    fun mulai(idNada: String?, waktu: Long, pengaturan: PengaturanGetar, bertahap: Boolean) {
+        val id = koleksiNada.tentukan(idNada, waktu)
         if (id != idBerbunyi) {
             idBerbunyi = id
-            pemutarNada.mulai(koleksiNada.sumber(id), bertahap)
+            pemutarNada.mulai(id, bertahap)
             // Alarm langsung bergetar walaupun nadanya belum selesai dianalisis.
             penggetarIrama.mulai(PenyusunPola.susun(FloatArray(0), pengaturan))
         }
@@ -41,8 +45,19 @@ class PengeluarIrama(
         penyusunan = lingkup.launch { penggetarIrama.gunakan(analisisNada.pola(id, pengaturan)) }
     }
 
+    /** Menghentikan getaran dan mengecilkan suara, atau mengembalikannya. */
+    fun redam(aktif: Boolean) {
+        if (aktif == teredam || idBerbunyi == null) return
+        teredam = aktif
+        pemutarNada.redam(aktif)
+        if (aktif) penggetarIrama.jeda() else penggetarIrama.lanjutkan()
+    }
+
+    fun ketuk() = penggetarIrama.ketuk()
+
     fun berhenti() {
         idBerbunyi = null
+        teredam = false
         penyusunan?.cancel()
         penggetarIrama.berhenti()
         pemutarNada.berhenti()

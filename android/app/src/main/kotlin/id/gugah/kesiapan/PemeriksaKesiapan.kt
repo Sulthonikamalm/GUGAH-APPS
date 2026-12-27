@@ -13,6 +13,7 @@ import android.util.Log
 import id.gugah.data.HasilPeriksa
 import id.gugah.data.JenisSyarat
 import id.gugah.data.StatusSyarat
+import id.gugah.tantangan.PembacaSensor
 
 /** Memeriksa izin Android. Izin yang belum dikenal versi lama dianggap terpenuhi. */
 class PemeriksaKesiapan(private val konteks: Context) {
@@ -44,6 +45,7 @@ class PemeriksaKesiapan(private val konteks: Context) {
             JenisSyarat.LAYAR_PENUH ->
                 Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ||
                     notifikasi.canUseFullScreenIntent()
+            JenisSyarat.SENSOR_LANGKAH -> PembacaSensor.bolehMembacaLangkah(konteks)
             JenisSyarat.BATERAI ->
                 konteks.getSystemService(PowerManager::class.java)
                     .isIgnoringBatteryOptimizations(konteks.packageName)

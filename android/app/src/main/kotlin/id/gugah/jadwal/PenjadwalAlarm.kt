@@ -46,6 +46,8 @@ class PenjadwalAlarm(private val konteks: Context) {
             .minByOrNull { it.waktuBunyi }
     }
 
+    fun jadwalkanCekUlang(sesi: SesiDering) = pasang(sesi.idAlarm, sesi.tenggat ?: 0L)
+
     /** Membunyikan lagi sesi yang terputus karena proses atau HP mati. */
     fun lanjutkanSesi() {
         val sesi = penyimpanan.ambilSesi() ?: return

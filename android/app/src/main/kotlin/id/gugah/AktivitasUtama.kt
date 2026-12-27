@@ -1,8 +1,10 @@
 package id.gugah
 
+import android.Manifest
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import id.gugah.dering.LayananDering
 import id.gugah.jadwal.PenjadwalAlarm
@@ -18,7 +20,7 @@ class AktivitasUtama : FlutterActivity() {
         // Paksa berhenti menghapus semua jadwal, jadi dipasang lagi begitu aplikasi dibuka.
         val penjadwal = PenjadwalAlarm(this)
         penjadwal.jadwalkanUlang()
-        if (LayananDering.tahapBerjalan.value == null) penjadwal.lanjutkanSesi()
+        if (LayananDering.keadaan.value == null) penjadwal.lanjutkanSesi()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -35,6 +37,13 @@ class AktivitasUtama : FlutterActivity() {
     override fun onStop() {
         jembatan?.hentikanPratinjau()
         super.onStop()
+    }
+
+    /** Bila ditolak, langkah dihitung dari akselerometer. */
+    fun mintaIzinLangkah() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            requestPermissions(arrayOf(Manifest.permission.ACTIVITY_RECOGNITION), KODE_IZIN_LANGKAH)
+        }
     }
 
     fun bukaPemilihNada() {
@@ -54,6 +63,7 @@ class AktivitasUtama : FlutterActivity() {
 
     companion object {
         private const val KODE_PILIH_NADA = 1
+        private const val KODE_IZIN_LANGKAH = 2
 
         /** Dipakai notifikasi dering dan ikon alarm sistem untuk membuka aplikasi. */
         fun pembuka(konteks: Context): PendingIntent =

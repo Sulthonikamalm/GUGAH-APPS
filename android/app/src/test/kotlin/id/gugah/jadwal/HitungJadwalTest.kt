@@ -24,6 +24,7 @@ class HitungJadwalTest {
             menit = menit,
             hari = hari,
             label = "",
+            catatan = "",
             aktif = true,
             idNada = "gugah",
             pengaturanGetar = PengaturanGetar(4, 3, emptyList()),

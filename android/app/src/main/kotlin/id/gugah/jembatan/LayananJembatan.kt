@@ -1,5 +1,6 @@
 package id.gugah.jembatan
 
+import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import id.gugah.AktivitasUtama
@@ -9,9 +10,11 @@ import id.gugah.data.JenisSyarat
 import id.gugah.data.KesalahanGugah
 import id.gugah.data.KodeKesalahan
 import id.gugah.data.KoleksiNada
+import id.gugah.data.NadaBergilir
 import id.gugah.data.PemetaJson
 import id.gugah.data.PengaturanGetar
 import id.gugah.data.PenyimpananGugah
+import id.gugah.data.Tahap
 import id.gugah.dering.LayananDering
 import id.gugah.dering.PengeluarIrama
 import id.gugah.getaran.AnalisisNada
@@ -31,14 +34,14 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-/** Menerima perintah Flutter dan menyiarkan tahap dering. Semua data dikirim sebagai JSON. */
+/** Menerima perintah Flutter dan menyiarkan keadaan dering. Semua data dikirim sebagai JSON. */
 class LayananJembatan(private val aktivitas: AktivitasUtama, pengirim: BinaryMessenger) {
     private val lingkup: CoroutineScope = MainScope()
     private val penyimpanan = PenyimpananGugah(aktivitas)
     private val koleksiNada = KoleksiNada(aktivitas, penyimpanan)
     private val penjadwal = PenjadwalAlarm(aktivitas)
     private val pemeriksa = PemeriksaKesiapan(aktivitas)
-    private val analisisNada = AnalisisNada(aktivitas, koleksiNada, penyimpanan)
+    private val analisisNada = AnalisisNada(koleksiNada, penyimpanan)
     private val pratinjau = PengeluarIrama(aktivitas, koleksiNada, analisisNada)
     private var berkasDipilih: CompletableDeferred<Uri?>? = null
 
@@ -47,7 +50,7 @@ class LayananJembatan(private val aktivitas: AktivitasUtama, pengirim: BinaryMes
             lingkup.launch { jawab(panggilan, hasil) }
         }
         EventChannel(pengirim, "gugah/dering").setStreamHandler(PenyiarDering())
-        lingkup.launch { LayananDering.tahapBerjalan.collect { if (it != null) hentikanPratinjau() } }
+        lingkup.launch { LayananDering.keadaan.collect { if (it != null) hentikanPratinjau() } }
     }
 
     fun terimaBerkas(berkas: Uri?) {
@@ -97,20 +100,22 @@ class LayananJembatan(private val aktivitas: AktivitasUtama, pengirim: BinaryMes
                 return PemetaJson.keLarik(pola.hentakan, PemetaJson::keJson).toString()
             }
             "mulaiPratinjau" -> {
-                if (LayananDering.tahapBerjalan.value != null) throw KesalahanGugah(KodeKesalahan.SESI_AKTIF)
+                if (LayananDering.keadaan.value != null) throw KesalahanGugah(KodeKesalahan.SESI_AKTIF)
                 val (idNada, pengaturan) = nadaDanGetar(panggilan)
-                pratinjau.mulai(idNada, pengaturan, bertahap = false)
+                pratinjau.mulai(idNada, System.currentTimeMillis(), pengaturan, bertahap = false)
             }
             "hentikanPratinjau" -> hentikanPratinjau()
-            "pakaiJalanDarurat" -> {
-                if (LayananDering.tahapBerjalan.value == null) {
-                    throw KesalahanGugah(KodeKesalahan.TAHAP_TIDAK_SESUAI)
-                }
-                aktivitas.startService(LayananDering.jalanDarurat(aktivitas))
-            }
+            "pakaiJalanDarurat" ->
+                perintahkan(LayananDering.jalanDarurat(aktivitas)) { it != Tahap.JEDA_CEK }
+            "jawabCekUlang" ->
+                perintahkan(LayananDering.jawabCekUlang(aktivitas)) { it == Tahap.CEK_ULANG }
             "periksaKesiapan" ->
                 return PemetaJson.keLarik(pemeriksa.periksa(), PemetaJson::keJson).toString()
-            "bukaPengaturan" -> pemeriksa.bukaPengaturan(JenisSyarat.valueOf(teks(panggilan)))
+            "bukaPengaturan" -> {
+                val jenis = JenisSyarat.valueOf(teks(panggilan))
+                if (jenis == JenisSyarat.SENSOR_LANGKAH) aktivitas.mintaIzinLangkah()
+                else pemeriksa.bukaPengaturan(jenis)
+            }
             else -> error("Perintah tidak dikenal: ${panggilan.method}")
         }
         return null
@@ -118,11 +123,18 @@ class LayananJembatan(private val aktivitas: AktivitasUtama, pengirim: BinaryMes
 
     private fun teks(panggilan: MethodCall): String = panggilan.arguments<String>().orEmpty()
 
+    private fun perintahkan(perintah: Intent, sesuai: (Tahap) -> Boolean) {
+        val tahap = LayananDering.keadaan.value?.tahap
+        if (tahap == null || !sesuai(tahap)) throw KesalahanGugah(KodeKesalahan.TAHAP_TIDAK_SESUAI)
+        aktivitas.startService(perintah)
+    }
+
     private fun nadaDanGetar(panggilan: MethodCall): Pair<String, PengaturanGetar> {
         val json = JSONObject(teks(panggilan))
         val idNada = json.getString("idNada")
         if (!koleksiNada.ada(idNada)) throw KesalahanGugah(KodeKesalahan.NADA_TIDAK_ADA)
-        return idNada to PemetaJson.pengaturanGetar(json.getJSONObject("pengaturan"))
+        return koleksiNada.tentukan(idNada, System.currentTimeMillis()) to
+            PemetaJson.pengaturanGetar(json.getJSONObject("pengaturan"))
     }
 
     private fun simpanAlarm(masukan: Alarm): Alarm {
@@ -138,7 +150,11 @@ class LayananJembatan(private val aktivitas: AktivitasUtama, pengirim: BinaryMes
         penyimpanan.simpanAlarm(alarm)
         penjadwal.jadwalkanUlang()
         // Dianalisis sekarang supaya getarannya langsung cocok saat alarm berbunyi.
-        lingkup.launch { analisisNada.energi(alarm.idNada) }
+        lingkup.launch {
+            val perluDisiapkan =
+                if (alarm.idNada == NadaBergilir.ID) koleksiNada.yangBergilir() else listOf(alarm.idNada)
+            perluDisiapkan.forEach { analisisNada.energi(it) }
+        }
         koleksiNada.hapusYangTidakDipakai(penyimpanan.ambilSemuaAlarm().map { it.idNada }.toSet())
         return alarm
     }
@@ -166,7 +182,9 @@ class LayananJembatan(private val aktivitas: AktivitasUtama, pengirim: BinaryMes
         override fun onListen(argumen: Any?, saluran: EventChannel.EventSink) {
             langganan =
                 lingkup.launch {
-                    LayananDering.tahapBerjalan.collect { tahap -> saluran.success(tahap?.name) }
+                    LayananDering.keadaan.collect { keadaan ->
+                        saluran.success(keadaan?.let { PemetaJson.keJson(it).toString() })
+                    }
                 }
         }
 

@@ -3,13 +3,10 @@
     <string name="nama_aplikasi">Gugah</string>
     <string name="kanal_dering">Alarm berdering</string>
     <string name="notifikasi_dering">Alarm berbunyi. Waktunya bangun.</string>
-    <string name="nada_gugah">Gugah</string>
-    <string name="nada_sirene">Sirene</string>
-    <string name="nada_genderang">Genderang</string>
-    <string name="nada_klakson">Klakson</string>
-    <string name="nada_arkade">Arkade</string>
-    <string name="nada_lonceng">Lonceng</string>
-    <string name="nada_gamelan">Gamelan</string>
-    <string name="nada_fajar">Fajar</string>
+    <string name="notifikasi_goyang">Goyangkan HP: %1$d dari %2$d</string>
+    <string name="notifikasi_langkah">Jalan sekarang: %1$d dari %2$d langkah</string>
+    <string name="notifikasi_jeda">Bagus. Sebentar lagi dicek ulang.</string>
+    <string name="notifikasi_cek_ulang">Masih bangun? Buka dan jawab sekarang.</string>
+    <string name="nada_bergilir">Berganti tiap hari</string>
     <string name="nada_tanpa_nama">Nada pilihan</string>
 </resources>

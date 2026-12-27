@@ -46,15 +46,25 @@ class PenggetarIrama(
     }
 
     fun berhenti() {
-        penunda.removeCallbacksAndMessages(null)
-        penggetar.cancel()
+        jeda()
         if (jumlahJendela > 0) {
             Log.i(LABEL_LOG, "Selisih rata-rata dengan suara ${jumlahSelisihMs / jumlahJendela} ms")
         }
-        posisiDiharapkan = null
         jumlahSelisihMs = 0
         jumlahJendela = 0
     }
+
+    fun jeda() {
+        penunda.removeCallbacksAndMessages(null)
+        penggetar.cancel()
+        posisiDiharapkan = null
+    }
+
+    fun lanjutkan() = kirimJendela()
+
+    /** Tiga ketukan pendek untuk meminta perhatian tanpa membunyikan alarm. */
+    @Suppress("DEPRECATION")
+    fun ketuk() = penggetar.vibrate(VibrationEffect.createWaveform(POLA_KETUK_MS, -1), atributAlarm)
 
     // Bentuk dengan AudioAttributes dipakai karena berlaku sama di semua versi sejak API 26.
     @Suppress("DEPRECATION")
@@ -94,5 +104,6 @@ class PenggetarIrama(
 
         // Sistem menolak getaran sekali jalan selama getaran alarm sebelumnya belum selesai.
         const val ULANG_DARI_AWAL = 0
+        val POLA_KETUK_MS = longArrayOf(0, 250, 150, 250, 150, 250)
     }
 }
