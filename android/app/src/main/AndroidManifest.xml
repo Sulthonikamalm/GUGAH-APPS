@@ -58,15 +58,11 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
-
-        <!-- Khusus tahap 0. Izin DUMP dimiliki adb, tidak bisa dimiliki aplikasi biasa. -->
-        <receiver
-            android:name=".jadwal.PerintahUji"
-            android:directBootAware="true"
-            android:exported="true"
-            android:permission="android.permission.DUMP" />
 
         <meta-data
             android:name="flutterEmbedding"

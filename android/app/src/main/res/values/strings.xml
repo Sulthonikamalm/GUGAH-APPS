@@ -3,4 +3,13 @@
     <string name="nama_aplikasi">Gugah</string>
     <string name="kanal_dering">Alarm berdering</string>
     <string name="notifikasi_dering">Alarm berbunyi. Waktunya bangun.</string>
+    <string name="nada_gugah">Gugah</string>
+    <string name="nada_sirene">Sirene</string>
+    <string name="nada_genderang">Genderang</string>
+    <string name="nada_klakson">Klakson</string>
+    <string name="nada_arkade">Arkade</string>
+    <string name="nada_lonceng">Lonceng</string>
+    <string name="nada_gamelan">Gamelan</string>
+    <string name="nada_fajar">Fajar</string>
+    <string name="nada_tanpa_nama">Nada pilihan</string>
 </resources>

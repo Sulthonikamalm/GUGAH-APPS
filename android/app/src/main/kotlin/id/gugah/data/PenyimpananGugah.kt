@@ -1,51 +1,59 @@
 package id.gugah.data
 
 import android.content.Context
-import android.util.AtomicFile
 import android.util.Log
-import org.json.JSONException
-import org.json.JSONObject
 import java.io.File
-import java.io.FileNotFoundException
-import java.io.IOException
 
-/**
- * Menyimpan waktu bunyi di penyimpanan terlindung perangkat, sehingga terbaca sebelum kunci
- * layar dibuka. Waktu yang sudah lewat tetapi masih tersimpan berarti alarm belum dihentikan.
- */
+/** Seluruh data berada di penyimpanan terlindung perangkat, terbaca sebelum kunci dibuka. */
 class PenyimpananGugah(konteks: Context) {
-    private val berkas =
-        AtomicFile(File(konteks.createDeviceProtectedStorageContext().filesDir, NAMA_BERKAS))
+    private val folder = konteks.createDeviceProtectedStorageContext().filesDir
+    private val berkasAlarm =
+        BerkasJson<Alarm>(File(folder, "alarm.json"), PemetaJson::keJson, PemetaJson::alarm)
+    private val berkasNada =
+        BerkasJson<Nada>(File(folder, "nada.json"), PemetaJson::keJson, PemetaJson::nada)
+    private val berkasSesi =
+        BerkasJson<SesiDering>(File(folder, "sesi.json"), PemetaJson::keJson, PemetaJson::sesi)
+    private val berkasRiwayat =
+        BerkasJson<CatatanBangun>(File(folder, "riwayat.json"), PemetaJson::keJson, PemetaJson::catatan)
 
-    fun simpanWaktuBunyi(waktuBunyi: Long) {
-        val isi = JSONObject().put(KUNCI_VERSI, VERSI).put(KUNCI_WAKTU_BUNYI, waktuBunyi)
-        val aliran = berkas.startWrite()
-        try {
-            aliran.write(isi.toString().toByteArray())
-            berkas.finishWrite(aliran)
-        } catch (kesalahan: IOException) {
-            berkas.failWrite(aliran)
-            throw kesalahan
-        }
-    }
+    val folderNada: File get() = File(folder, "nada").apply { mkdirs() }
 
-    fun ambilWaktuBunyi(): Long? =
+    fun ambilSemuaAlarm(): List<Alarm> = berkasAlarm.baca()
+
+    /** Untuk alur dering, yang harus tetap berjalan walaupun data alarm rusak. */
+    fun cariAlarm(id: String): Alarm? =
         try {
-            JSONObject(String(berkas.readFully())).getLong(KUNCI_WAKTU_BUNYI)
-        } catch (_: FileNotFoundException) {
-            null // Belum ada alarm yang dijadwalkan.
-        } catch (kesalahan: JSONException) {
-            Log.e(LABEL_LOG, "Berkas waktu bunyi rusak", kesalahan)
+            ambilSemuaAlarm().find { it.id == id }
+        } catch (rusak: DataRusak) {
+            Log.e(LABEL_LOG, "Alarm $id tidak terbaca", rusak)
             null
         }
 
-    fun hapusWaktuBunyi() = berkas.delete()
+    fun simpanAlarm(alarm: Alarm) {
+        val lainnya = ambilSemuaAlarm().filter { it.id != alarm.id }
+        berkasAlarm.tulis((lainnya + alarm).sortedBy { it.jam * MENIT_PER_JAM + it.menit })
+    }
+
+    fun hapusAlarm(id: String) = berkasAlarm.tulis(ambilSemuaAlarm().filter { it.id != id })
+
+    fun ambilSalinanNada(): List<Nada> = berkasNada.baca()
+
+    fun simpanSalinanNada(daftar: List<Nada>) = berkasNada.tulis(daftar)
+
+    fun ambilSesi(): SesiDering? = berkasSesi.bacaAtauKosong().firstOrNull()
+
+    fun simpanSesi(sesi: SesiDering) = berkasSesi.tulis(listOf(sesi))
+
+    fun hapusSesi() = berkasSesi.tulis(emptyList())
+
+    fun ambilRiwayat(): List<CatatanBangun> = berkasRiwayat.bacaAtauKosong()
+
+    fun tambahCatatan(catatan: CatatanBangun) =
+        berkasRiwayat.tulis((ambilRiwayat() + catatan).takeLast(BATAS_RIWAYAT))
 
     private companion object {
         const val LABEL_LOG = "Gugah.Penyimpanan"
-        const val NAMA_BERKAS = "gugah.json"
-        const val VERSI = 1
-        const val KUNCI_VERSI = "versi"
-        const val KUNCI_WAKTU_BUNYI = "waktuBunyi"
+        const val MENIT_PER_JAM = 60
+        const val BATAS_RIWAYAT = 90
     }
 }

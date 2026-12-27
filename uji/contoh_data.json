@@ -1,0 +1,52 @@
+{
+  "alarm": [
+    {
+      "id": "a1",
+      "jam": 5,
+      "menit": 0,
+      "hari": [1, 2, 3, 4, 5],
+      "label": "Kuliah pagi",
+      "aktif": true,
+      "idNada": "gugah",
+      "pengaturanGetar": {
+        "kerapatan": 4,
+        "kekuatan": 3,
+        "tambahan": [
+          { "mulaiMs": 1200, "durasiMs": 400, "kekuatan": 255, "ulangTiapMs": null },
+          { "mulaiMs": 3000, "durasiMs": 50, "kekuatan": 1, "ulangTiapMs": 5000 }
+        ]
+      },
+      "targetGoyangan": 20,
+      "targetLangkah": 30,
+      "disimpanPada": 1798370000000
+    },
+    {
+      "id": "a2",
+      "jam": 23,
+      "menit": 59,
+      "hari": [],
+      "label": "",
+      "aktif": false,
+      "idNada": "fajar",
+      "pengaturanGetar": { "kerapatan": 1, "kekuatan": 1, "tambahan": [] },
+      "targetGoyangan": 20,
+      "targetLangkah": 30,
+      "disimpanPada": 1798370000001
+    }
+  ],
+  "nada": [
+    { "id": "gugah", "nama": "Gugah", "durasiMs": 8000, "bawaan": true },
+    { "id": "n1", "nama": "Lagu saya", "durasiMs": 185000, "bawaan": false }
+  ],
+  "keadaanDering": {
+    "sumber": "DERING",
+    "tahap": "GOYANG",
+    "hitungan": 0,
+    "target": 0,
+    "sisaDetik": null
+  },
+  "hasilPeriksa": [
+    { "jenis": "ALARM_TEPAT", "status": "TERPENUHI", "wajib": true },
+    { "jenis": "BATERAI", "status": "BELUM", "wajib": false }
+  ]
+}

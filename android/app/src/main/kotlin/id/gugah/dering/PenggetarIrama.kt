@@ -31,7 +31,11 @@ class PenggetarIrama(konteks: Context, private val atributAlarm: AudioAttributes
 
     private val pola = ledakan + gemuruh
 
-    fun mulai() = kirimJendela()
+    fun mulai() {
+        berhenti()
+        urutan = 0
+        kirimJendela()
+    }
 
     fun berhenti() {
         penunda.removeCallbacksAndMessages(null)

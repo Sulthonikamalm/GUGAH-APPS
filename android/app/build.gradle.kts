@@ -27,6 +27,11 @@ android {
         versionName = flutter.versionName
     }
 
+    packaging {
+        // Pustaka native dikompresi supaya APK tetap di bawah batas 15 MB.
+        jniLibs.useLegacyPackaging = true
+    }
+
     lint {
         // Pelanggarnya hanya local.properties, yang selalu ditulis ulang oleh Flutter.
         disable += "PropertyEscape"
@@ -42,4 +47,10 @@ android {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Versi yang sudah dibawa Flutter, sehingga bobot aplikasi tidak bertambah.
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.1")
+    testImplementation("junit:junit:4.13.2")
 }
