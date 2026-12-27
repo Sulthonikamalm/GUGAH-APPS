@@ -109,20 +109,6 @@ Seluruh komponen yang harus tetap hidup saat aplikasi tertutup ditulis di **Kotl
 
 ---
 
-## Status Pengembangan
-
-Pengembangan mengikuti tahapan kerja pada [PRD Gugah](PRD%20Gugah%2C%20alarm%20getar%20untuk%20orang%20susah%20bangun/PRD%20GUGAH.md) secara bertahap dan teruji di perangkat Android asli (acuan uji: **Redmi Note 11**):
-
-- [x] **Tahap 0 — Bukti teknis**: Proyek Android native Kotlin + Flutter, layanan foreground `systemExempted`, *Direct Boot*, ketahanan tombol power dan restart.
-- [x] **Tahap 1 — Alarm inti & UI**: Manajemen alarm, penjadwalan `AlarmManager.setAlarmClock`, koleksi 8 nada bawaan, `MesinTahap`, `PenjagaVolume`, `LayananJembatan`, pemeriksaan izin, layar Daftar Alarm, Ubah Alarm, Pilih Nada, Layar Berdering dengan Jalan Darurat, serta uji otomatis Dart & Kotlin.
-- [ ] **Tahap 2 — Mesin getaran**: Analisis audio (`MediaExtractor` / `MediaCodec`) menjadi hentakan berirama + layar Atur Getaran & pratinjau.
-- [ ] **Tahap 3 — Tantangan fisik**: Penghitung goyangan akselerometer, penghitung langkah anti-curang, dan layar Berdering lengkap.
-- [ ] **Tahap 4 — Penjagaan penuh**: Kunci Malam 30 menit, cek ulang 5 menit, sirene cadangan 520 Hz, dan penanganan panggilan masuk.
-- [ ] **Tahap 5 — Kesiapan & riwayat**: Panduan pengaturan khusus merek HP (Xiaomi, Samsung, Vivo, Oppo/Realme), uji alarm 60 detik terkunci, dan layar Riwayat 90 sesi.
-- [ ] **Tahap 6 — Pemakaian nyata**: Uji harian 14 hari di perangkat asli.
-
----
-
 ## Menjalankan & Menguji Proyek
 
 ### Prasyarat
