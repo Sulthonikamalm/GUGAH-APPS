@@ -1,0 +1,129 @@
+/* Ukuran di berkas ini memakai satuan layar aplikasi, bukan ukuran halaman. */
+.layar {
+  position: absolute;
+  inset: 0;
+  padding: 32px 0 16px;
+  text-align: left;
+}
+
+.layar__gulir {
+  height: 100%;
+  padding-bottom: 112px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to top, transparent 64px, #000 120px);
+}
+
+.layar__tombol {
+  position: absolute;
+  bottom: 32px;
+  left: 24px;
+  width: calc(100% - 48px);
+}
+
+.layar__bagian {
+  margin: 56px 24px 12px;
+  color: var(--teks-redup);
+  font-size: 15px;
+}
+
+.layar__perintah {
+  font-size: 34px;
+  font-weight: 300;
+  line-height: 1.18;
+  letter-spacing: -0.6px;
+  text-align: center;
+}
+
+.pusat {
+  padding: 56px 24px 0;
+  text-align: left;
+}
+
+.pusat__buka {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+.pusat__buka .angka {
+  width: 100%;
+  margin-block: 24px 16px;
+}
+
+.pusat__kapan {
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+}
+
+.pusat__rincian {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--teks-redup);
+  font-size: 15px;
+  white-space: pre-wrap;
+}
+
+.kartu-alarm {
+  display: flex;
+  min-height: 88px;
+  align-items: center;
+  gap: 12px;
+  margin: 0 16px 12px;
+  padding: 16px 16px 16px 24px;
+}
+
+.kartu-alarm__buka {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 24px;
+  text-align: left;
+}
+
+.kartu-alarm__buka .angka {
+  height: 34px;
+}
+
+.kartu-alarm__rincian {
+  color: var(--teks-redup);
+  font-size: 15px;
+}
+
+.layar--dering {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 72px 24px 40px;
+}
+
+.layar__jam {
+  height: 40px;
+}
+
+.layar__angka {
+  height: 168px;
+  max-width: 100%;
+  margin: 32px 0 8px;
+}
+
+.layar__satuan {
+  margin-bottom: 16px;
+}
+
+.layar__catatan {
+  flex: 1;
+  width: 100%;
+  margin-top: 32px;
+}
+
+.layar__catatan p {
+  padding: 24px;
+  font-size: 21px;
+  line-height: 1.4;
+}

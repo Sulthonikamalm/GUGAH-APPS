@@ -1,0 +1,90 @@
+.ponsel {
+  /* Diatur oleh tempatnya lewat `--skala-hp`, supaya elemen di sekitarnya bisa ikut menghitung. */
+  --skala: var(--skala-hp, 0.8);
+  --bingkai: 9px;
+  position: relative;
+  width: calc(393px * var(--skala) + var(--bingkai) * 2);
+  height: calc(873px * var(--skala) + var(--bingkai) * 2);
+  padding: var(--bingkai);
+  border-radius: calc(44px * var(--skala) + var(--bingkai));
+  background: linear-gradient(135deg, var(--rangka-terang), var(--rangka-gelap) 38% 68%, var(--rangka-terang));
+  box-shadow:
+    inset 0 0 0 1px #ffffff26,
+    inset 0 0 0 6px #04090b,
+    0 50px 90px -30px var(--bayangan),
+    0 20px 40px -20px var(--bayangan);
+}
+
+.ponsel__layar {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(44px * var(--skala));
+  background: #04090b;
+  isolation: isolate;
+}
+
+.ponsel__isi {
+  position: relative;
+  width: 393px;
+  height: 873px;
+  color: var(--teks);
+  font-size: 17px;
+  line-height: 1.35;
+  transform: scale(var(--skala));
+  transform-origin: 0 0;
+}
+
+.ponsel__langit {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(#03060a, #0b2a31);
+}
+
+.ponsel__kamera {
+  position: absolute;
+  top: calc(13px * var(--skala));
+  left: 50%;
+  width: calc(12px * var(--skala));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #04090b;
+  box-shadow: 0 0 0 1px #ffffff14;
+  translate: -50% 0;
+}
+
+.ponsel__padam {
+  position: absolute;
+  inset: 0;
+  background: #020405;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+
+.ponsel__padam[data-padam='true'] {
+  opacity: 1;
+}
+
+.ponsel__tombol {
+  position: absolute;
+  right: -3px;
+  z-index: -1;
+  width: 5px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(var(--rangka-terang), var(--rangka-gelap));
+}
+
+.ponsel__tombol--volume {
+  top: 20%;
+  height: 11%;
+}
+
+.ponsel__tombol--daya {
+  top: 34%;
+  height: 7%;
+}
