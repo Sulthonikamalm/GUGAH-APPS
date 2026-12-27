@@ -39,31 +39,19 @@ data class TambahanGetar(
 
 data class Nada(val id: String, val nama: String, val durasiMs: Long, val bawaan: Boolean)
 
-enum class Tahap { TERJADWAL, GOYANG, LANGKAH, JEDA_CEK, CEK_ULANG, SELESAI }
+enum class Tahap { TERJADWAL, GOYANG, SELESAI }
 
 /** `volumeSemula` disimpan agar volume HP tetap bisa dikembalikan setelah HP menyala ulang. */
 data class SesiDering(
     val idAlarm: String,
     val tahap: Tahap,
-    val hitungan: Int,
     val mulaiSesi: Long,
     val mulaiPutaran: Long,
     val putaran: Int,
-    val cekUlangPada: Long?,
     val volumeSemula: Int,
 )
 
-enum class SumberKeadaan { DERING, BUKA_KUNCI }
-
-data class KeadaanDering(
-    val sumber: SumberKeadaan,
-    val tahap: Tahap,
-    val hitungan: Int,
-    val target: Int,
-    val sisaDetik: Int?,
-)
-
-enum class HasilSesi { BANGUN, TIDAK_TERBANGUN, DARURAT }
+enum class HasilSesi { TIDAK_TERBANGUN, DARURAT }
 
 data class CatatanBangun(
     val idAlarm: String,
@@ -75,6 +63,6 @@ data class CatatanBangun(
 
 enum class JenisSyarat { ALARM_TEPAT, NOTIFIKASI, LAYAR_PENUH, BATERAI, JANGAN_GANGGU }
 
-enum class StatusSyarat { TERPENUHI, BELUM, PERLU_KONFIRMASI }
+enum class StatusSyarat { TERPENUHI, BELUM }
 
-data class HasilPeriksa(val jenis: JenisSyarat, val status: StatusSyarat, val wajib: Boolean)
+data class HasilPeriksa(val jenis: JenisSyarat, val status: StatusSyarat)

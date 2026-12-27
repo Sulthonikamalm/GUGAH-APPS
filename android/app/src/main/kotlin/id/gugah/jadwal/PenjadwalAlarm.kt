@@ -12,6 +12,7 @@ import id.gugah.data.Alarm
 import id.gugah.data.DataRusak
 import id.gugah.data.JadwalBerikutnya
 import id.gugah.data.PenyimpananGugah
+import id.gugah.data.SesiDering
 import java.time.ZoneId
 import java.util.Date
 
@@ -22,8 +23,8 @@ class PenjadwalAlarm(private val konteks: Context) {
 
     /** Memasang ulang semua alarm aktif. Aman dipanggil berkali-kali. */
     fun jadwalkanUlang() {
-        val sekarang = System.currentTimeMillis()
         val sesi = penyimpanan.ambilSesi()
+        val hitung = penghitung(sesi)
         val semuaAlarm =
             try {
                 penyimpanan.ambilSemuaAlarm()
@@ -32,46 +33,50 @@ class PenjadwalAlarm(private val konteks: Context) {
                 return
             }
         semuaAlarm.filter { it.id != sesi?.idAlarm }.forEach { alarm ->
-            if (alarm.aktif) pasangAlarm(alarm, sekarang) else batalkan(alarm.id)
+            if (alarm.aktif) pasangAlarm(alarm, hitung(alarm)) else batalkan(alarm.id)
         }
     }
 
     /** @throws DataRusak saat daftar alarm tidak terbaca. */
     fun jadwalBerikutnya(): JadwalBerikutnya? {
-        val sekarang = System.currentTimeMillis()
+        val hitung = penghitung(penyimpanan.ambilSesi())
         return penyimpanan.ambilSemuaAlarm()
             .filter { it.aktif }
-            .mapNotNull { alarm -> hitung(alarm, sekarang)?.let { JadwalBerikutnya(alarm.id, it) } }
+            .mapNotNull { alarm -> hitung(alarm)?.let { JadwalBerikutnya(alarm.id, it) } }
             .minByOrNull { it.waktuBunyi }
     }
 
     /** Membunyikan lagi sesi yang terputus karena proses atau HP mati. */
     fun lanjutkanSesi() {
         val sesi = penyimpanan.ambilSesi() ?: return
-        pasang(sesi.idAlarm, System.currentTimeMillis() + JEDA_SEGERA_MS)
+        pasang(sesi.idAlarm, System.currentTimeMillis())
     }
 
     fun batalkan(idAlarm: String) = pengelolaAlarm.cancel(pemicu(idAlarm))
 
-    private fun hitung(alarm: Alarm, sekarang: Long): Long? {
+    /** Sesi dan riwayat dibaca sekali saja untuk semua alarm. */
+    private fun penghitung(sesi: SesiDering?): (Alarm) -> Long? {
+        val sekarang = System.currentTimeMillis()
         val ditanganiSampai =
-            if (penyimpanan.ambilSesi() != null) sekarang
+            if (sesi != null) sekarang
             else penyimpanan.ambilRiwayat().maxOfOrNull { it.selesaiSesi } ?: 0L
-        return HitungJadwal.jadwalAktif(alarm, ditanganiSampai, sekarang, ZoneId.systemDefault())
+        val zona = ZoneId.systemDefault()
+        return { alarm -> HitungJadwal.jadwalAktif(alarm, ditanganiSampai, sekarang, zona) }
     }
 
-    private fun pasangAlarm(alarm: Alarm, sekarang: Long) {
-        val jadwal = hitung(alarm, sekarang)
+    private fun pasangAlarm(alarm: Alarm, jadwal: Long?) {
         if (jadwal == null) {
             Log.w(LABEL_LOG, "Alarm sekali pakai ${alarm.id} sudah lewat, dinonaktifkan")
             batalkan(alarm.id)
             penyimpanan.simpanAlarm(alarm.copy(aktif = false))
         } else {
-            pasang(alarm.id, maxOf(jadwal, sekarang + JEDA_SEGERA_MS))
+            pasang(alarm.id, jadwal)
         }
     }
 
-    private fun pasang(idAlarm: String, waktuBunyi: Long) {
+    /** Waktu yang sudah lewat dibunyikan beberapa detik lagi. */
+    private fun pasang(idAlarm: String, jadwal: Long) {
+        val waktuBunyi = maxOf(jadwal, System.currentTimeMillis() + JEDA_SEGERA_MS)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !pengelolaAlarm.canScheduleExactAlarms()) {
             Log.e(LABEL_LOG, "Izin alarm tepat waktu dicabut, alarm $idAlarm tidak terpasang")
             return

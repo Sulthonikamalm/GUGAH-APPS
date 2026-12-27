@@ -21,11 +21,7 @@ class PemeriksaKesiapan(private val konteks: Context) {
 
     fun periksa(): List<HasilPeriksa> =
         JenisSyarat.entries.map { jenis ->
-            HasilPeriksa(
-                jenis = jenis,
-                status = if (terpenuhi(jenis)) StatusSyarat.TERPENUHI else StatusSyarat.BELUM,
-                wajib = jenis in SYARAT_WAJIB,
-            )
+            HasilPeriksa(jenis, if (terpenuhi(jenis)) StatusSyarat.TERPENUHI else StatusSyarat.BELUM)
         }
 
     fun syaratWajibLengkap() = SYARAT_WAJIB.all(::terpenuhi)

@@ -29,7 +29,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-/** Menerima perintah Flutter dan menyiarkan keadaan dering. Semua data dikirim sebagai JSON. */
+/** Menerima perintah Flutter dan menyiarkan tahap dering. Semua data dikirim sebagai JSON. */
 class LayananJembatan(private val aktivitas: AktivitasUtama, pengirim: BinaryMessenger) {
     private val lingkup: CoroutineScope = MainScope()
     private val penyimpanan = PenyimpananGugah(aktivitas)
@@ -44,7 +44,7 @@ class LayananJembatan(private val aktivitas: AktivitasUtama, pengirim: BinaryMes
             lingkup.launch { jawab(panggilan, hasil) }
         }
         EventChannel(pengirim, "gugah/dering").setStreamHandler(PenyiarDering())
-        lingkup.launch { LayananDering.keadaan.collect { if (it != null) hentikanPratinjau() } }
+        lingkup.launch { LayananDering.tahapBerjalan.collect { if (it != null) hentikanPratinjau() } }
     }
 
     fun terimaBerkas(berkas: Uri?) {
@@ -89,12 +89,12 @@ class LayananJembatan(private val aktivitas: AktivitasUtama, pengirim: BinaryMes
                 return PemetaJson.keLarik(koleksiNada.semua(), PemetaJson::keJson).toString()
             "pilihNada" -> return pilihNada()
             "mulaiPratinjau" -> {
-                if (LayananDering.keadaan.value != null) throw KesalahanGugah(KodeKesalahan.SESI_AKTIF)
+                if (LayananDering.tahapBerjalan.value != null) throw KesalahanGugah(KodeKesalahan.SESI_AKTIF)
                 pratinjau.mulai(teks(panggilan), bertahap = false)
             }
             "hentikanPratinjau" -> hentikanPratinjau()
             "pakaiJalanDarurat" -> {
-                if (LayananDering.keadaan.value == null) {
+                if (LayananDering.tahapBerjalan.value == null) {
                     throw KesalahanGugah(KodeKesalahan.TAHAP_TIDAK_SESUAI)
                 }
                 aktivitas.startService(LayananDering.jalanDarurat(aktivitas))
@@ -148,9 +148,7 @@ class LayananJembatan(private val aktivitas: AktivitasUtama, pengirim: BinaryMes
         override fun onListen(argumen: Any?, saluran: EventChannel.EventSink) {
             langganan =
                 lingkup.launch {
-                    LayananDering.keadaan.collect { keadaan ->
-                        saluran.success(keadaan?.let { PemetaJson.keJson(it).toString() })
-                    }
+                    LayananDering.tahapBerjalan.collect { tahap -> saluran.success(tahap?.name) }
                 }
         }
 

@@ -4,7 +4,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import id.gugah.data.PenyimpananGugah
 import id.gugah.dering.LayananDering
 import id.gugah.jadwal.PenjadwalAlarm
 import id.gugah.jembatan.LayananJembatan
@@ -19,9 +18,7 @@ class AktivitasUtama : FlutterActivity() {
         // Paksa berhenti menghapus semua jadwal, jadi dipasang lagi begitu aplikasi dibuka.
         val penjadwal = PenjadwalAlarm(this)
         penjadwal.jadwalkanUlang()
-        if (LayananDering.keadaan.value == null && PenyimpananGugah(this).ambilSesi() != null) {
-            penjadwal.lanjutkanSesi()
-        }
+        if (LayananDering.tahapBerjalan.value == null) penjadwal.lanjutkanSesi()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

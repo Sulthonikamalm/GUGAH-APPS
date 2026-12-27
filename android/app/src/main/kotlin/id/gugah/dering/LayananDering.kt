@@ -12,11 +12,9 @@ import android.os.PowerManager
 import android.util.Log
 import id.gugah.data.CatatanBangun
 import id.gugah.data.HasilSesi
-import id.gugah.data.KeadaanDering
 import id.gugah.data.KoleksiNada
 import id.gugah.data.PenyimpananGugah
 import id.gugah.data.SesiDering
-import id.gugah.data.SumberKeadaan
 import id.gugah.data.Tahap
 import id.gugah.jadwal.PenjadwalAlarm
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -91,7 +89,7 @@ class LayananDering : Service() {
         penjagaVolume.jaga()
         val alarm = penyimpanan.cariAlarm(sesiBaru.idAlarm)
         pengeluarIrama.mulai(alarm?.idNada, bertahap = true)
-        siaran.value = KeadaanDering(SumberKeadaan.DERING, sesiBaru.tahap, 0, 0, null)
+        siaran.value = sesiBaru.tahap
         Log.i(LABEL_LOG, "Alarm ${sesiBaru.idAlarm} berbunyi, sesi sejak ${sesiBaru.mulaiSesi}")
     }
 
@@ -101,11 +99,9 @@ class LayananDering : Service() {
         return SesiDering(
             idAlarm = idAlarm,
             tahap = tahap,
-            hitungan = 0,
             mulaiSesi = sekarang,
             mulaiPutaran = sekarang,
             putaran = 1,
-            cekUlangPada = null,
             volumeSemula = penjagaVolume.volumeSekarang,
         )
     }
@@ -144,10 +140,10 @@ class LayananDering : Service() {
         private const val LABEL_LOG = "Gugah.Dering"
         private const val AKSI_DARURAT = "id.gugah.DARURAT"
         private const val BATAS_BUNYI_MS = 60 * 60 * 1_000L
-        private val siaran = MutableStateFlow<KeadaanDering?>(null)
+        private val siaran = MutableStateFlow<Tahap?>(null)
 
         /** Kosong berarti tidak ada sesi yang sedang berjalan. */
-        val keadaan: StateFlow<KeadaanDering?> = siaran.asStateFlow()
+        val tahapBerjalan: StateFlow<Tahap?> = siaran.asStateFlow()
 
         fun bunyikan(konteks: Context, idAlarm: String): Intent =
             Intent(konteks, LayananDering::class.java)

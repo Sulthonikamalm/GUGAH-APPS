@@ -30,6 +30,8 @@ android {
     packaging {
         // Pustaka native dikompresi supaya APK tetap di bawah batas 15 MB.
         jniLibs.useLegacyPackaging = true
+        // Hanya dibaca kotlin-reflect dan debugger coroutines, yang tidak dipakai di sini.
+        resources.excludes += setOf("kotlin/**", "DebugProbesKt.bin", "META-INF/*.version")
     }
 
     lint {
