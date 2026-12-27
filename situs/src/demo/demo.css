@@ -1,0 +1,119 @@
+.demo {
+  --hentak: 0;
+  --getar-x: 0px;
+  --skala-hp: 0.82;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(32px, 7vw, 120px);
+  min-height: 100svh;
+  padding-block: clamp(88px, 12svh, 140px);
+}
+
+.demo__hp {
+  margin-right: clamp(0px, 5vw, 88px);
+  left: var(--getar-x);
+}
+
+.demo[data-tahap='goyang'] .ponsel {
+  cursor: grab;
+  touch-action: none;
+}
+
+.demo[data-tahap='goyang'] .ponsel:active {
+  cursor: grabbing;
+}
+
+.demo[data-tahap] .ponsel__isi {
+  user-select: none;
+}
+
+.demo__hp {
+  position: relative;
+}
+
+.tahan {
+  touch-action: none;
+}
+
+.panduan h2 {
+  max-width: 6.4em;
+}
+
+.panduan p {
+  max-width: 24em;
+  margin-top: 24px;
+}
+
+.panduan__isi {
+  animation: panduan-masuk 0.7s var(--keluar);
+}
+
+@keyframes panduan-masuk {
+  from { opacity: 0; translate: 0 32px; }
+}
+
+.panduan__tindakan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  min-height: 92px;
+  margin-top: 28px;
+}
+
+.panduan__tindakan > .tombol-utama {
+  width: auto;
+}
+
+.panduan__henti {
+  padding-block: 12px;
+  color: var(--teks-redup);
+  font-size: 1rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.injakan {
+  display: flex;
+  gap: 14px;
+}
+
+.injakan .tombol-utama {
+  width: 148px;
+  min-height: 104px;
+  touch-action: none;
+  user-select: none;
+}
+
+@media (max-height: 820px) {
+  .demo { --skala-hp: 0.7; }
+}
+
+@media (max-width: 860px) {
+  .demo {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 20px;
+    padding-top: 84px;
+  }
+
+  .demo { --skala-hp: 0.62; }
+  .demo__hp { margin: 0; }
+  .panduan { width: 100%; }
+  .panduan h2 { max-width: none; font-size: clamp(2rem, 9vw, 4rem); }
+  .panduan p { margin-top: 10px; font-size: 1rem; }
+
+  /* Selama berdering, tombolnya pindah ke bawah HP supaya mudah dijangkau jempol. */
+  .demo[data-tahap] { --skala-hp: 0.52; }
+  .demo[data-tahap] .panduan { display: contents; }
+  .demo[data-tahap] .panduan__isi { width: 100%; }
+  .demo[data-tahap] .panduan__tindakan { order: 1; justify-content: center; margin-top: 0; }
+  .panduan__tindakan { min-height: 0; margin-top: 16px; }
+  .injakan .tombol-utama { min-height: 84px; }
+}
+
+@media (max-width: 860px) and (max-height: 800px) {
+  .demo[data-tahap] { --skala-hp: 0.43; }
+}

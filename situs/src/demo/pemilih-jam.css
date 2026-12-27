@@ -1,0 +1,38 @@
+.pemilih-jam {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 248px;
+  margin-inline: 16px;
+  overflow: clip;
+}
+
+.pemilih-jam .pemilih-jam__lensa {
+  position: absolute;
+  inset: 68px 0;
+  z-index: -1;
+}
+
+.pemilih-jam__titik {
+  height: 76px;
+}
+
+.roda {
+  position: relative;
+  width: 142px;
+  height: 100%;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.roda span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.roda .angka {
+  height: 76px;
+}

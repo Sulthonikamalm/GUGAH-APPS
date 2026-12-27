@@ -1,0 +1,130 @@
+.ubah__kepala {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.ubah__kepala > span {
+  flex: 1;
+}
+
+.bundar {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
+}
+
+.bundar svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ubah__ringkasan {
+  padding: 8px 24px 24px;
+  font-size: 15px;
+  text-align: center;
+}
+
+.ubah__baris {
+  margin: 0 16px 16px;
+}
+
+.ubah__baris button,
+.ubah__baris input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 72px;
+  padding: 12px 24px;
+  font-size: 19px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.ubah__baris input {
+  outline: none;
+}
+
+.ubah__baris input::placeholder {
+  color: var(--teks-redup);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.ubah__baris button + button {
+  border-top: 1px solid var(--garis);
+}
+
+.ubah__baris span {
+  color: var(--aksen);
+  font-size: 16px;
+  text-align: right;
+}
+
+.panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: end;
+  padding: 16px;
+  background: #02050899;
+  animation: panel-muncul 0.3s;
+}
+
+.panel__isi {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-height: 88%;
+  padding: 24px;
+  animation: panel-naik 0.5s var(--keluar);
+}
+
+@keyframes panel-muncul {
+  from { opacity: 0; }
+}
+
+@keyframes panel-naik {
+  from { translate: 0 80px; }
+}
+
+.pilihan {
+  max-height: 480px;
+  margin-inline: -8px;
+  padding: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.pilihan button {
+  width: 100%;
+  padding: 11px 8px;
+  border-bottom: 1px solid var(--garis);
+  font-size: 19px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.pilihan span {
+  display: block;
+  color: var(--teks-redup);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.pilihan [aria-pressed='true'] {
+  color: var(--aksen);
+}
