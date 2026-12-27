@@ -1,0 +1,281 @@
+.bento {
+  padding-block: clamp(72px, 12svh, 140px);
+}
+
+.bento > h2 {
+  max-width: 8em;
+}
+
+.bento__petak {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(14px, 1.5vw, 22px);
+  margin-top: clamp(40px, 8svh, 88px);
+}
+
+.ubin {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  padding: clamp(22px, 2.3vw, 34px);
+}
+
+.ubin__kata p {
+  margin-top: 10px;
+  font-size: 1.0625rem;
+}
+
+.ubin--volume { grid-area: 1 / 1 / 3 / 5; }
+.ubin--daya { grid-area: 1 / 5 / 2 / 13; }
+.ubin--hari { grid-area: 2 / 5 / 3 / 9; }
+.ubin--izin { grid-area: 2 / 9 / 4 / 13; }
+.ubin--catatan { grid-area: 3 / 1 / 4 / 6; }
+.ubin--darurat { grid-area: 3 / 6 / 4 / 9; }
+.ubin--giliran { grid-area: 4 / 1 / 5 / 13; }
+
+/* Volume: tabung cairan yang selalu terisi lagi. */
+.tabung {
+  position: relative;
+  flex: 1;
+  width: min(46%, 170px);
+  min-height: 280px;
+  margin-inline: auto;
+  overflow: clip;
+  border-radius: 99px;
+  background: var(--lekuk);
+  box-shadow: inset 0 0 0 1.2px var(--garis);
+}
+
+.tabung__cairan {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(var(--cairan-atas), var(--cairan-bawah));
+  translate: 0 calc((1 - var(--isi)) * 100%);
+  transition: translate 0.7s var(--memantul);
+}
+
+.tabung[data-ditarik='true'] .tabung__cairan {
+  transition-duration: 0.12s;
+}
+
+.tabung__angka {
+  position: absolute;
+  inset: auto 0 28px;
+  color: #2b1105;
+  font-size: 22px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.tabung input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ns-resize;
+  touch-action: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+}
+
+.tabung:has(:focus-visible) {
+  outline: 2px solid var(--aksen);
+  outline-offset: 4px;
+}
+
+/* Daya: HP yang tetap bergetar walaupun layarnya padam. */
+.ubin--daya {
+  flex-direction: row;
+  min-height: 400px;
+  padding-bottom: 0;
+}
+
+.ubin--daya .ubin__kata {
+  max-width: 23em;
+  padding-bottom: clamp(22px, 2.3vw, 34px);
+}
+
+.ubin__kata .ubin__tombol {
+  width: auto;
+  margin-top: 28px;
+}
+
+.ubin__hp {
+  --skala-hp: 0.7;
+  flex: none;
+  align-self: end;
+  margin-right: clamp(0px, 4vw, 72px);
+  /* Bagian bawah HP terpotong tepat di tepi kartu, sedangkan tombol sampingnya tetap utuh. */
+  clip-path: inset(-40px -80px 0);
+}
+
+.ubin__hp .ponsel {
+  height: 372px;
+  padding-bottom: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.ubin__hp .ponsel__layar {
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.bergetar {
+  animation: bergetar 1.6s linear infinite;
+}
+
+@keyframes bergetar {
+  0%, 46%, 60%, 100% { transform: none; }
+  4%, 12%, 20%, 28%, 36%, 44%, 50% { transform: translateX(-2.5px); }
+  8%, 16%, 24%, 32%, 40%, 48%, 54% { transform: translateX(2.5px); }
+}
+
+/* Izin: daftar yang alasannya terbuka saat disentuh. Internet dicoret karena tidak diminta. */
+.izin {
+  padding: 0;
+  list-style: none;
+}
+
+.izin li {
+  border-top: 1px solid var(--garis);
+}
+
+.izin button {
+  width: 100%;
+  padding-block: 9px;
+  font-size: clamp(1.25rem, 1.55vw, 1.5rem);
+  font-weight: 300;
+  letter-spacing: -0.015em;
+  text-align: left;
+  transition: color 0.3s;
+}
+
+.izin [data-terbuka='true'] button {
+  color: var(--aksen);
+}
+
+.izin p {
+  height: 0;
+  overflow: hidden;
+  font-size: 1rem;
+  opacity: 0;
+  interpolate-size: allow-keywords;
+  transition:
+    height 0.4s var(--keluar),
+    opacity 0.3s;
+}
+
+.izin [data-terbuka='true'] p {
+  height: auto;
+  padding-bottom: 12px;
+  opacity: 1;
+}
+
+.catatan {
+  display: flex;
+  flex: 1;
+  min-height: 150px;
+  padding: 22px 24px;
+}
+
+.catatan textarea {
+  width: 100%;
+  font-size: clamp(1.375rem, 1.9vw, 1.875rem);
+  font-weight: 300;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  resize: none;
+  outline: none;
+}
+
+.catatan:has(:focus-visible) {
+  outline: 2px solid var(--aksen);
+  outline-offset: 3px;
+}
+
+.ubin--darurat .angka {
+  height: clamp(84px, 8.5vw, 132px);
+  margin-inline: auto;
+}
+
+.ubin--darurat .tombol-utama {
+  touch-action: none;
+  user-select: none;
+}
+
+.giliran {
+  --hentak: 0;
+  --getar-x: 0px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 0;
+  list-style: none;
+}
+
+.giliran li + li {
+  border-left: 1px solid var(--garis);
+}
+
+.giliran button {
+  width: 100%;
+  padding: 14px 8px 14px 18px;
+  font-size: clamp(1.125rem, 1.65vw, 1.625rem);
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+
+.giliran li:first-child button {
+  padding-left: 0;
+}
+
+.giliran button span {
+  display: block;
+  color: var(--teks-redup);
+  margin-bottom: 6px;
+  font-size: 15px;
+  letter-spacing: 0;
+}
+
+.giliran [data-hari-ini='true'] span {
+  color: var(--aksen);
+  font-weight: 600;
+}
+
+.giliran button:hover,
+.giliran [aria-pressed='true'] {
+  color: var(--aksen);
+}
+
+.giliran [aria-pressed='true'] {
+  font-weight: calc(400 + 420 * var(--hentak));
+  translate: var(--getar-x) 0;
+}
+
+@media (max-width: 1100px) {
+  .bento__petak { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ubin--volume { grid-area: 1 / 1 / 2 / 3; }
+  .ubin--daya { grid-area: 1 / 3 / 2 / 7; }
+  .ubin--hari { grid-area: 2 / 1 / 3 / 4; }
+  .ubin--izin { grid-area: 2 / 4 / 4 / 7; }
+  .ubin--catatan { grid-area: 3 / 1 / 4 / 4; }
+  .ubin--darurat { grid-area: 4 / 1 / 5 / 3; }
+  .ubin--giliran { grid-area: 4 / 3 / 5 / 7; }
+  .ubin__hp { --skala-hp: 0.56; margin-right: 0; }
+  .giliran { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .giliran li + li { border: 0; }
+  .giliran li button { padding: 8px 0; }
+}
+
+@media (max-width: 860px) {
+  .bento__petak { display: flex; flex-direction: column; }
+  .ubin--volume { flex-direction: row; align-items: center; }
+  .tabung { flex: none; width: 110px; min-height: 230px; margin: 0; }
+  .ubin--daya { flex-direction: column; min-height: 0; }
+  .ubin--daya .ubin__kata { padding-bottom: 0; }
+  .ubin__hp { --skala-hp: 0.62; align-self: center; }
+  .ubin__hp .ponsel { height: 330px; }
+}

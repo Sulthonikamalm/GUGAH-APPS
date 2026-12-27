@@ -1,0 +1,125 @@
+.getaran {
+  --hentak: 0;
+  --getar-x: 0px;
+  padding-block: clamp(96px, 18svh, 200px);
+}
+
+.getaran__pengantar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px 48px;
+}
+
+.getaran__pengantar h2 {
+  max-width: 7em;
+}
+
+.getaran__pengantar p {
+  max-width: 25em;
+}
+
+.getaran__susunan {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 88px);
+  margin-top: clamp(48px, 9svh, 104px);
+}
+
+.daftar-nada {
+  padding: 0;
+  list-style: none;
+}
+
+.daftar-nada button {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  width: 100%;
+  padding-block: 5px;
+  text-align: left;
+}
+
+.daftar-nada__nama {
+  font-size: clamp(2.125rem, 3.7vw, 3.5rem);
+  font-weight: 300;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  opacity: 0.5;
+  transition:
+    opacity 0.3s,
+    translate 0.5s var(--keluar);
+}
+
+.daftar-nada button:hover .daftar-nada__nama {
+  opacity: 0.85;
+  translate: 8px 0;
+}
+
+.daftar-nada [data-terpilih='true'] .daftar-nada__nama {
+  opacity: 1;
+}
+
+/* Hurufnya menebal di setiap hentakan, seperti motor yang menyala. */
+.daftar-nada [aria-pressed='true'] .daftar-nada__nama {
+  color: var(--aksen);
+  font-weight: calc(300 + 560 * var(--hentak));
+  translate: var(--getar-x) 0;
+  transition: none;
+}
+
+.daftar-nada__sifat {
+  color: var(--teks-redup);
+  font-size: 15px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.daftar-nada button:is(:hover, :focus-visible, [data-terpilih='true']) .daftar-nada__sifat {
+  opacity: 1;
+}
+
+.getaran__panel {
+  --tinggi-garis: clamp(130px, 24svh, 230px);
+  padding: clamp(24px, 3vw, 44px);
+  left: var(--getar-x);
+}
+
+.getaran__panel > p {
+  margin-block: 12px 24px;
+  font-size: 1rem;
+}
+
+.getaran__pengatur {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 40px;
+}
+
+@media (max-width: 860px) {
+  .getaran__susunan {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 32px;
+  }
+
+  /* Dipadatkan supaya garis waktunya tetap terlihat saat nada diketuk. */
+  .daftar-nada {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+  }
+
+  .daftar-nada__nama {
+    font-size: 1.875rem;
+  }
+
+  .daftar-nada__sifat {
+    display: none;
+  }
+
+  .getaran__pengatur {
+    grid-template-columns: 1fr;
+  }
+}
