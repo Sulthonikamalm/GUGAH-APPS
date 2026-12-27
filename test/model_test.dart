@@ -33,6 +33,16 @@ void main() {
     ]);
   });
 
+  test('keadaan dering terbaca lengkap dengan catatannya', () {
+    final keadaan = KeadaanDering.dariJson(contohData['keadaanDering'] as Json);
+    expect(
+      (keadaan.tahap, keadaan.hitungan, keadaan.target),
+      (Tahap.langkah, 12, 30),
+    );
+    expect(keadaan.sisaDetik, isNull);
+    expect(keadaan.catatan, 'Presentasi jam 7. Baju sudah disetrika.');
+  });
+
   test('hentakan terbaca, dan lagu panjang diputar sampai detik ke-120', () {
     final hentakan = Hentakan.dariJson(
       (contohData['hentakan'] as List).last as Json,

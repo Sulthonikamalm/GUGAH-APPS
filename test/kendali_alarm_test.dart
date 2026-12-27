@@ -27,7 +27,7 @@ void main() {
     final siap = kendali.keadaan as AlarmSiap;
     expect(siap.daftarAlarm.map((alarm) => alarm.id), ['a1', 'a2']);
     expect(siap.syaratKurang.single.jenis, JenisSyarat.baterai);
-    expect(siap.nadaUntuk('sudah-hilang').id, 'gugah');
+    expect(siap.nadaUntuk('sudah-hilang').id, idNadaCadangan);
   });
 
   test('data rusak menjadi keadaan gagal, dan bisa dimuat ulang', () async {

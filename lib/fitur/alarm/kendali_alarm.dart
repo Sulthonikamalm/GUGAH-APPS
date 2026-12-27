@@ -32,7 +32,7 @@ class AlarmSiap extends KeadaanAlarm {
 
   Nada nadaUntuk(String idNada) => daftarNada.firstWhere(
     (nada) => nada.id == idNada,
-    orElse: () => daftarNada.first,
+    orElse: () => daftarNada.firstWhere((nada) => nada.id == idNadaCadangan),
   );
 }
 

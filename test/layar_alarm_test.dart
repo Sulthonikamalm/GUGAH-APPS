@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gugah/aplikasi.dart';
 import 'package:gugah/bersama/komponen/angka_cair.dart';
+import 'package:gugah/bersama/komponen/pengatur_tingkat.dart';
 import 'package:gugah/bersama/komponen/sakelar_cair.dart';
 import 'package:gugah/bersama/teks.dart';
 import 'package:gugah/fitur/alarm/alarm_berikutnya.dart';
@@ -111,14 +112,47 @@ void main() {
     await penguji.tap(find.text(Teks.pakaiNada));
     await penguji.pumpAndSettle();
     expect(tiruan.dipanggil('hentikanPratinjau'), isTrue);
+    await penguji.enterText(find.byType(TextField).last, 'Bangun, presentasi!');
     await penguji.tap(find.text(Teks.simpanAlarm));
     await penguji.pumpAndSettle();
 
     final isi = tiruan.isiTerakhir('simpanAlarm');
     expect(isi['id'], '');
+    expect(isi['catatan'], 'Bangun, presentasi!');
     expect(isi['hari'], [1, 3]);
     expect(isi['idNada'], 'n1');
     expect(find.text(Teks.alarmBaru), findsOne);
+  });
+
+  testWidgets('alarm baru memakai nada yang berganti tiap hari', (
+    penguji,
+  ) async {
+    await buka(penguji);
+    await penguji.tap(find.text(Teks.alarmBaru));
+    await penguji.pumpAndSettle();
+    await penguji.tap(find.text(Teks.simpanAlarm));
+    await penguji.pumpAndSettle();
+    expect(tiruan.isiTerakhir('simpanAlarm')['idNada'], idNadaBergilir);
+  });
+
+  testWidgets('tantangan bisa diperberat tetapi tidak diperingan', (
+    penguji,
+  ) async {
+    await buka(penguji);
+    await penguji.tap(angka('05.00'));
+    await penguji.pumpAndSettle();
+    await penguji.tap(find.text(Teks.tantangan));
+    await penguji.pumpAndSettle();
+
+    final goyangan = penguji.getRect(find.byType(PengaturTingkat).first);
+    await penguji.tapAt(Offset(goyangan.left, goyangan.bottom - 28));
+    await penguji.pumpAndSettle();
+    expect(find.text(Teks.kali(targetGoyanganBawaan)), findsOne);
+    await penguji.tapAt(Offset(goyangan.right - 4, goyangan.bottom - 28));
+    await penguji.pumpAndSettle();
+    await penguji.tap(find.text(Teks.selesai));
+    await penguji.pumpAndSettle();
+    expect(find.text('60 goyangan, lalu 30 langkah'), findsOne);
   });
 
   testWidgets('keluar dengan perubahan meminta konfirmasi', (penguji) async {

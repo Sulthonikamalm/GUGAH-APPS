@@ -83,15 +83,20 @@ class _LayarPilihNadaState extends State<LayarPilihNada> {
   Widget _daftar() {
     final keadaan = widget.kendali.keadaan;
     final semua = keadaan is AlarmSiap ? keadaan.daftarNada : const <Nada>[];
+    // Yang bergilir dan lagu pemilik sendiri didahulukan.
+    bool didahulukan(Nada nada) => nada.id == idNadaBergilir || !nada.bawaan;
+    final pilihan = semua.where(didahulukan);
+    final bawaan = semua.where((nada) => !didahulukan(nada));
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: Jarak.sedang),
       children: [
         Kaca(
           child: Column(
             children: [
-              // Lagu pilihan pemilik di atas, karena itu yang paling pribadi.
-              for (final nada in semua)
-                if (!nada.bawaan) ...[_baris(nada), const GarisPemisah()],
+              for (final nada in pilihan) ...[
+                _baris(nada),
+                const GarisPemisah(),
+              ],
               BarisInformasi(
                 judul: Teks.ambilDariHp,
                 keterangan: Teks.batasLagu,
@@ -105,8 +110,7 @@ class _LayarPilihNadaState extends State<LayarPilihNada> {
         Kaca(
           child: Column(
             children: [
-              for (final (urutan, nada)
-                  in semua.where((nada) => nada.bawaan).indexed) ...[
+              for (final (urutan, nada) in bawaan.indexed) ...[
                 if (urutan > 0) const GarisPemisah(),
                 _baris(nada),
               ],

@@ -9,7 +9,12 @@ typedef Json = Map<String, dynamic>;
 
 const targetGoyanganBawaan = 20;
 const targetLangkahBawaan = 30;
-const idNadaBawaan = 'gugah';
+
+/// Nada berganti setiap hari supaya otak tidak terbiasa.
+const idNadaBergilir = 'bergilir';
+
+/// Selalu ada, dan dibunyikan Kotlin saat nada pilihan hilang.
+const idNadaCadangan = 'gugah';
 
 @immutable
 class Alarm {
@@ -19,8 +24,9 @@ class Alarm {
     this.id = '',
     this.hari = const [],
     this.label = '',
+    this.catatan = '',
     this.aktif = true,
-    this.idNada = idNadaBawaan,
+    this.idNada = idNadaBergilir,
     this.pengaturanGetar = const PengaturanGetar(),
     this.targetGoyangan = targetGoyanganBawaan,
     this.targetLangkah = targetLangkahBawaan,
@@ -33,6 +39,7 @@ class Alarm {
       menit = json['menit'] as int,
       hari = List<int>.from(json['hari'] as List),
       label = json['label'] as String,
+      catatan = json['catatan'] as String,
       aktif = json['aktif'] as bool,
       idNada = json['idNada'] as String,
       pengaturanGetar = PengaturanGetar.dariJson(
@@ -50,6 +57,9 @@ class Alarm {
   /// Angka 1 (Senin) sampai 7 (Minggu). Kosong berarti sekali pakai.
   final List<int> hari;
   final String label;
+
+  /// Pesan untuk diri sendiri yang muncul saat alarm berbunyi.
+  final String catatan;
   final bool aktif;
   final String idNada;
   final PengaturanGetar pengaturanGetar;
@@ -62,20 +72,24 @@ class Alarm {
     int? menit,
     List<int>? hari,
     String? label,
+    String? catatan,
     bool? aktif,
     String? idNada,
     PengaturanGetar? pengaturanGetar,
+    int? targetGoyangan,
+    int? targetLangkah,
   }) => Alarm(
     id: id,
     jam: jam ?? this.jam,
     menit: menit ?? this.menit,
     hari: hari ?? this.hari,
     label: label ?? this.label,
+    catatan: catatan ?? this.catatan,
     aktif: aktif ?? this.aktif,
     idNada: idNada ?? this.idNada,
     pengaturanGetar: pengaturanGetar ?? this.pengaturanGetar,
-    targetGoyangan: targetGoyangan,
-    targetLangkah: targetLangkah,
+    targetGoyangan: targetGoyangan ?? this.targetGoyangan,
+    targetLangkah: targetLangkah ?? this.targetLangkah,
     disimpanPada: disimpanPada,
   );
 
@@ -85,6 +99,7 @@ class Alarm {
     'menit': menit,
     'hari': hari,
     'label': label,
+    'catatan': catatan,
     'aktif': aktif,
     'idNada': idNada,
     'pengaturanGetar': pengaturanGetar.keJson(),
@@ -207,10 +222,39 @@ class Nada {
   int get putaranMs => min(durasiMs, 120000);
 }
 
+enum Tahap {
+  goyang('GOYANG'),
+  langkah('LANGKAH'),
+  jedaCek('JEDA_CEK'),
+  cekUlang('CEK_ULANG');
+
+  const Tahap(this.kode);
+  final String kode;
+}
+
+@immutable
+class KeadaanDering {
+  KeadaanDering.dariJson(Json json)
+    : tahap = Tahap.values.firstWhere((satu) => satu.kode == json['tahap']),
+      hitungan = json['hitungan'] as int,
+      target = json['target'] as int,
+      sisaDetik = json['sisaDetik'] as int?,
+      catatan = json['catatan'] as String;
+
+  final Tahap tahap;
+  final int hitungan;
+  final int target;
+
+  /// Hanya ada di tahap yang punya hitungan mundur.
+  final int? sisaDetik;
+  final String catatan;
+}
+
 enum JenisSyarat {
   alarmTepat('ALARM_TEPAT'),
   notifikasi('NOTIFIKASI'),
   layarPenuh('LAYAR_PENUH'),
+  sensorLangkah('SENSOR_LANGKAH'),
   baterai('BATERAI'),
   janganGanggu('JANGAN_GANGGU');
 

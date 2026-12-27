@@ -52,13 +52,14 @@ class _AplikasiGugahState extends State<AplikasiGugah> {
       return;
     }
     final rute = _ruteBerdering;
-    if (_kendaliBerdering.sedangBerdering && rute == null) {
+    final berdering = _kendaliBerdering.keadaan != null;
+    if (berdering && rute == null) {
       final baru = MaterialPageRoute<void>(
         builder: (_) => LayarBerdering(kendali: _kendaliBerdering),
       );
       _ruteBerdering = baru;
       navigator.push(baru);
-    } else if (!_kendaliBerdering.sedangBerdering && rute != null) {
+    } else if (!berdering && rute != null) {
       _ruteBerdering = null;
       navigator.removeRoute(rute);
       _kendaliAlarm.muat();

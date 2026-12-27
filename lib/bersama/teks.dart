@@ -20,6 +20,17 @@ abstract final class Teks {
   static const hapusAlarm = 'Hapus alarm';
   static const nada = 'Nada';
   static const contohLabel = 'Beri nama, misalnya kuliah pagi';
+  static const contohCatatan =
+      'Tulis pesan untuk diri Anda besok pagi. Muncul besar saat alarm berbunyi.';
+  static const tantangan = 'Tantangan';
+  static const penjelasanTantangan =
+      'Alarm baru berhenti setelah keduanya selesai. Lima menit kemudian Anda ditanya lagi.';
+  static const goyangkan = 'Goyangkan HP';
+  static const berjalan = 'Berjalan';
+  static String kali(int jumlah) => '$jumlah kali';
+  static String langkah(int jumlah) => '$jumlah langkah';
+  static String ringkasanTantangan(Alarm alarm) =>
+      '${alarm.targetGoyangan} goyangan, lalu ${alarm.targetLangkah} langkah';
   static const jam = 'Jam';
   static const menit = 'Menit';
 
@@ -27,6 +38,7 @@ abstract final class Teks {
   static const pakaiGetaran = 'Pakai getaran ini';
   static const coba = 'Coba';
   static const berhenti = 'Berhenti';
+  static const contohHariIni = 'Contohnya memakai nada hari ini.';
   static const petunjukTambah = 'Ketuk garis waktu untuk menambah getaran.';
   static const tambahanPenuh = 'Sudah 20 getaran tambahan, batas terbanyak.';
   static const kerapatan = 'Kerapatan';
@@ -71,8 +83,16 @@ abstract final class Teks {
   static const hapus = 'Hapus';
   static const batal = 'Batal';
 
-  static const waktunyaBangun = 'Waktunya bangun';
-  static const jalanDarurat = 'Tahan 60 detik untuk berhenti';
+  static const goyangkanHp = 'Goyangkan HP';
+  static const jalanSekarang = 'Jalan sekarang';
+  static const tetapBangun = 'Bagus, tetap bangun';
+  static const masihBangun = 'Masih bangun?';
+  static const sudahBangun = 'Tahan 3 detik, saya bangun';
+  static const jalanDarurat = 'Darurat: tahan 60 detik';
+  static const menujuCekUlang = 'menuju cek ulang';
+  static const sebelumBerbunyi = 'detik sebelum alarm berbunyi lagi';
+  static String dariGoyangan(int target) => 'dari $target goyangan';
+  static String dariLangkah(int target) => 'dari $target langkah';
   static const janganLepas = 'Jangan dilepas';
   static const detikLagi = 'detik lagi';
 
@@ -150,7 +170,8 @@ abstract final class Teks {
     'lonceng' => 'Jernih dan berdenting',
     'gamelan' => 'Logam Jawa dengan gong',
     'fajar' => 'Lembut, lalu makin ramai',
-    _ => 'Lagu Anda, ${_panjang(nada.durasiMs)}',
+    idNadaBergilir => 'Tidak terulang sampai semua nada kebagian',
+    _ => 'Lagu, ${_panjang(nada.durasiMs)}',
   };
 
   static String _panjang(int durasiMs) {
@@ -165,6 +186,7 @@ abstract final class Teks {
     JenisSyarat.alarmTepat => 'Izinkan alarm tepat waktu',
     JenisSyarat.notifikasi => 'Izinkan notifikasi',
     JenisSyarat.layarPenuh => 'Izinkan tampil di layar kunci',
+    JenisSyarat.sensorLangkah => 'Izinkan penghitung langkah',
     JenisSyarat.baterai => 'Matikan pembatasan baterai',
     JenisSyarat.janganGanggu => 'Matikan mode senyap total',
   };

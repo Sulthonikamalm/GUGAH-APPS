@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../bersama/komponen/angka_cair.dart';
-import '../../bersama/komponen/per_menit.dart';
+import '../../bersama/komponen/berdetak.dart';
 import '../../bersama/komponen/sakelar_cair.dart';
 import '../../bersama/teks.dart';
 import '../../bersama/tema.dart';
@@ -31,7 +31,7 @@ class AlarmBerikutnya extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        PerMenit(
+        Berdetak(
           isi: (sekarang) => Text(
             '${Teks.kapan(waktuBunyi, sekarang)}, '
             '${Teks.sisaWaktu(waktuBunyi.difference(sekarang))}',

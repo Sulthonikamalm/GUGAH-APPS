@@ -136,7 +136,7 @@ class _LayarAturGetaranState extends State<LayarAturGetaran> {
     GetaranGagal(:final kode) => Teks.kesalahan(kode),
     final GetaranSiap siap =>
       '${Teks.rasaGetaran(siap.porsiGetar(widget.nada.putaranMs), siap.terpanjangMs)}\n'
-          '${Teks.petunjukTambah}',
+          '${widget.nada.id == idNadaBergilir ? Teks.contohHariIni : Teks.petunjukTambah}',
   };
 
   Widget _pengatur() {

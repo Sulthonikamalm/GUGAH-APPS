@@ -5,6 +5,7 @@ import '../../bersama/kaca/langit.dart';
 import '../../bersama/komponen/baris_informasi.dart';
 import '../../bersama/komponen/kabarkan.dart';
 import '../../bersama/komponen/kerangka_layar.dart';
+import '../../bersama/komponen/kolom_tulis.dart';
 import '../../bersama/komponen/tanya.dart';
 import '../../bersama/komponen/tombol_utama.dart';
 import '../../bersama/teks.dart';
@@ -14,6 +15,7 @@ import 'kendali_alarm.dart';
 import 'layar_pilih_nada.dart';
 import 'pemilih_hari.dart';
 import 'pemilih_jam.dart';
+import 'pengubah_tantangan.dart';
 
 /// Membuka layar getaran milik fitur lain. Hasil kosong berarti dibatalkan.
 typedef AturGetaran =
@@ -44,8 +46,10 @@ class LayarUbahAlarm extends StatefulWidget {
 class _LayarUbahAlarmState extends State<LayarUbahAlarm> {
   static const _alarmBaru = Alarm(jam: 5, menit: 0);
   static const _panjangLabelMaksimum = 40;
+  static const _panjangCatatanMaksimum = 200;
 
   late final _label = TextEditingController(text: widget.asal?.label);
+  late final _catatan = TextEditingController(text: widget.asal?.catatan);
   late Alarm _alarm = widget.asal ?? _alarmBaru;
   bool _berubah = false;
   bool _sibuk = false;
@@ -59,12 +63,15 @@ class _LayarUbahAlarmState extends State<LayarUbahAlarm> {
   @override
   void dispose() {
     _label.dispose();
+    _catatan.dispose();
     super.dispose();
   }
 
   /// Langit menunjukkan suasana pada jam yang sedang dipilih.
   void _aturLangit() =>
       Langit.dari(context).menuju(fajarPadaJam(_alarm.jam, _alarm.menit));
+
+  void _tandaiBerubah() => setState(() => _berubah = true);
 
   void _ganti(Alarm baru) => setState(() {
     _alarm = baru;
@@ -74,7 +81,11 @@ class _LayarUbahAlarmState extends State<LayarUbahAlarm> {
   Future<void> _simpan() => _kerjakan(
     // Menyimpan berarti berniat memakainya, jadi alarm yang mati ikut dinyalakan.
     () => widget.kendali.simpan(
-      _alarm.salin(label: _label.text.trim(), aktif: true),
+      _alarm.salin(
+        label: _label.text.trim(),
+        catatan: _catatan.text.trim(),
+        aktif: true,
+      ),
     ),
   );
 
@@ -127,6 +138,13 @@ class _LayarUbahAlarmState extends State<LayarUbahAlarm> {
       _ganti(_alarm.salin(pengaturanGetar: getar));
     }
   }
+
+  void _aturTantangan() => bukaPengubahTantangan(
+    context,
+    awal: _alarm,
+    saatBerubah: (goyangan, langkah) =>
+        _ganti(_alarm.salin(targetGoyangan: goyangan, targetLangkah: langkah)),
+  );
 
   Future<void> _cobaKeluar(bool sudahKeluar, Object? _) async {
     if (sudahKeluar) return;
@@ -220,19 +238,34 @@ class _LayarUbahAlarmState extends State<LayarUbahAlarm> {
                 saatDiketuk: _aturGetaran,
               ),
               const GarisPemisah(),
-              TextField(
-                controller: _label,
-                style: Huruf.judul,
-                maxLength: _panjangLabelMaksimum,
-                textCapitalization: TextCapitalization.sentences,
-                onChanged: (_) => setState(() => _berubah = true),
-                decoration: const InputDecoration(
-                  hintText: Teks.contohLabel,
-                  hintStyle: Huruf.keterangan,
-                  counterText: '',
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.all(Jarak.tepi),
-                ),
+              BarisInformasi(
+                judul: Teks.tantangan,
+                keterangan: Teks.ringkasanTantangan(_alarm),
+                akhir: const Icon(Icons.tune_rounded, color: Warna.aksen),
+                saatDiketuk: _aturTantangan,
+              ),
+            ],
+          ),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.all(Jarak.sedang),
+        child: Kaca(
+          child: Column(
+            children: [
+              KolomTulis(
+                isi: _label,
+                contoh: Teks.contohLabel,
+                panjangMaksimum: _panjangLabelMaksimum,
+                saatBerubah: _tandaiBerubah,
+              ),
+              const GarisPemisah(),
+              KolomTulis(
+                isi: _catatan,
+                contoh: Teks.contohCatatan,
+                panjangMaksimum: _panjangCatatanMaksimum,
+                saatBerubah: _tandaiBerubah,
+                baris: 3,
               ),
             ],
           ),

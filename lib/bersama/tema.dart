@@ -78,6 +78,12 @@ abstract final class Huruf {
     height: 1.35,
     color: Warna.teksRedup,
   );
+  static const catatan = TextStyle(
+    fontFamily: _keluarga,
+    fontSize: 21,
+    height: 1.4,
+    color: Warna.teks,
+  );
   static const tombol = TextStyle(
     fontFamily: _keluarga,
     fontSize: 18,

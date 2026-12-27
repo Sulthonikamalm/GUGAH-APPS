@@ -55,6 +55,8 @@ class Jembatan {
 
   Future<void> hentikanPratinjau() => _minta('hentikanPratinjau');
 
+  Future<void> jawabCekUlang() => _minta('jawabCekUlang');
+
   Future<void> pakaiJalanDarurat() => _minta('pakaiJalanDarurat');
 
   Future<List<HasilPeriksa>> periksaKesiapan() =>
@@ -63,9 +65,12 @@ class Jembatan {
   Future<void> bukaPengaturan(JenisSyarat jenis) =>
       _minta('bukaPengaturan', jenis.kode);
 
-  /// Bernilai benar selama sesi dering berjalan. Nilai pertama langsung dikirim.
-  Stream<bool> pantauDering() =>
-      _dering.receiveBroadcastStream().map((tahap) => tahap != null);
+  /// Kosong berarti tidak ada sesi dering. Nilai pertama langsung dikirim.
+  Stream<KeadaanDering?> pantauDering() => _dering.receiveBroadcastStream().map(
+    (isi) => isi == null
+        ? null
+        : KeadaanDering.dariJson(jsonDecode(isi as String) as Json),
+  );
 
   Future<List<T>> _mintaDaftar<T>(
     String nama,

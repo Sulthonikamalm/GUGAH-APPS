@@ -51,8 +51,24 @@ class JembatanTiruan {
     'simpanAlarm': jsonEncode((contohData['alarm'] as List).first),
   };
 
-  void siarkanDering({required bool berdering}) =>
-      _saluran.success(berdering ? 'GOYANG' : null);
+  /// Tahap kosong berarti sesi selesai.
+  void siarkanDering(
+    String? tahap, {
+    int hitungan = 0,
+    int target = 0,
+    int? sisaDetik,
+    String catatan = '',
+  }) => _saluran.success(
+    tahap == null
+        ? null
+        : jsonEncode({
+            'tahap': tahap,
+            'hitungan': hitungan,
+            'target': target,
+            'sisaDetik': sisaDetik,
+            'catatan': catatan,
+          }),
+  );
 
   Json isiTerakhir(String perintah) =>
       jsonDecode(
