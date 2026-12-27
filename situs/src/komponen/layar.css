@@ -116,6 +116,15 @@
   margin-bottom: 16px;
 }
 
+.layar__fokus {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-block: 32px 16px;
+}
+
 .layar__catatan {
   flex: 1;
   width: 100%;

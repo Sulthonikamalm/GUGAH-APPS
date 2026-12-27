@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { alihkan, TANTANGAN, URUTAN } from '../data/tantangan'
 import { TombolUtama } from '../komponen/TombolUtama'
 import type { Tahap } from '../komponen/LayarBerdering'
 import type { Hasil, useDemo } from './useDemo'
@@ -17,6 +18,14 @@ const PANDUAN: Record<Tahap, Panduan> = {
       ? 'Goyangkan HP Anda sungguhan, atau geser HP di layar ke kiri dan kanan.'
       : 'Tarik HP itu dan ayunkan ke kiri dan kanan, atau tekan tombol panah bergantian.',
   },
+  hitung: {
+    judul: 'Sekarang berhitung.',
+    isi: 'Ketik jawabannya di layar HP. Selama Anda menjawab, alarmnya hening. Salah sekali, mulai lagi dari nol.',
+  },
+  bola: {
+    judul: 'Kejar bolanya.',
+    isi: 'Ketuk atau tebas bolanya sebelum cincinnya habis. Kalau lolos, alarm berbunyi lagi dan hitungannya mulai dari nol.',
+  },
   langkah: {
     judul: 'Sekarang berjalan.',
     isi: 'Injak kiri dan kanan bergantian dengan irama jalan kaki. Yang terlalu cepat tidak dihitung.',
@@ -33,7 +42,7 @@ const PANDUAN: Record<Tahap, Panduan> = {
 
 const AWAL: Panduan = {
   judul: 'Bangunkan diri Anda sekarang.',
-  isi: 'Ketuk alarmnya untuk mengganti jam, hari, dan nada. Setelah itu bunyikan. Suaranya keras, jadi kecilkan dulu bila perlu.',
+  isi: 'Pilih ujiannya, lalu bunyikan. Jam, hari, dan nadanya bisa diganti dengan mengetuk alarm di HP. Suaranya keras, jadi kecilkan dulu bila perlu.',
 }
 
 const AKHIR: Record<Hasil, Panduan> = {
@@ -101,6 +110,25 @@ export function PanduanDemo({ demo, saatBunyikan }: Props) {
         <h2 className="judul-besar">{judul}</h2>
         <p>{isi}</p>
       </div>
+      {!tahap && !demo.hasil && (
+        <div className="pilih-ujian" role="group" aria-label="Ujian yang harus diselesaikan">
+          {URUTAN.map((satu) => (
+            <button
+              key={satu}
+              type="button"
+              aria-pressed={!!demo.terdekat.tantangan[satu]}
+              onClick={() =>
+                demo.simpan({
+                  ...demo.terdekat,
+                  tantangan: alihkan(demo.terdekat.tantangan, satu),
+                })
+              }
+            >
+              {TANTANGAN[satu].nama}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="panduan__tindakan">
         {tindakan}
         {tahap && (

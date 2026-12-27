@@ -7,6 +7,7 @@ import { UbinDaya } from './ubin/UbinDaya'
 import { UbinGiliran } from './ubin/UbinGiliran'
 import { UbinHari } from './ubin/UbinHari'
 import { UbinIzin } from './ubin/UbinIzin'
+import { UbinTantangan } from './ubin/UbinTantangan'
 import { UbinVolume } from './ubin/UbinVolume'
 
 interface Props {
@@ -28,6 +29,7 @@ export function Bento({ catatan, saatCatatanBerubah }: Props) {
         <UbinIzin />
         <UbinCatatan catatan={catatan} saatBerubah={saatCatatanBerubah} />
         <UbinDarurat />
+        <UbinTantangan />
         <UbinGiliran />
       </div>
     </section>

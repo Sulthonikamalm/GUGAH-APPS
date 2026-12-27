@@ -10,7 +10,6 @@ interface Putaran {
 
 const VOLUME_AWAL = 0.3
 const LAMA_NAIK_DETIK = 15
-const VOLUME_REDAM = 0.5
 const GETAR_TERPENDEK_MS = 40
 
 /** Satu suara untuk seluruh halaman, beserta pola getar yang berjalan bersamanya. */
@@ -21,7 +20,7 @@ class Pemutar {
   private mulaiPada = 0
   private pewaktuGetar = 0
   private pola: Hentakan[] = []
-  private teredam = false
+  private bagian = 1
   private kini: Putaran | null = null
   private readonly simpanan = new Map<IdNada, Promise<AudioBuffer>>()
   private readonly pendengar = new Set<() => void>()
@@ -76,11 +75,11 @@ class Pemutar {
     if (this.sumber) this.getarkan()
   }
 
-  /** Getaran berhenti dan suara mengecil selama pengunjung berjalan. */
-  redam(aktif: boolean) {
-    if (aktif === this.teredam || !this.peredam || !this.konteks) return
-    this.teredam = aktif
-    this.peredam.gain.setTargetAtTime(aktif ? VOLUME_REDAM : 1, this.konteks.currentTime, 0.08)
+  /** Selama pengunjung merespons, volume yang tersisa hanya [bagian] dan getarannya berhenti. */
+  redam(bagian: number) {
+    if (bagian === this.bagian || !this.peredam || !this.konteks) return
+    this.bagian = bagian
+    this.peredam.gain.setTargetAtTime(bagian, this.konteks.currentTime, 0.08)
     this.getarkan()
   }
 
@@ -91,7 +90,7 @@ class Pemutar {
       this.sumber = undefined
       navigator.vibrate?.(0)
     }
-    this.teredam = false
+    this.bagian = 1
     if (!this.kini) return
     this.kini = null
     this.kabarkan()
@@ -106,7 +105,7 @@ class Pemutar {
   /** Kekuatan hentakan yang sedang terasa, 0 sampai 1. */
   hentakanKini(): number {
     const posisi = this.posisiMs()
-    if (posisi === null || this.teredam) return 0
+    if (posisi === null || this.bagian < 1) return 0
     const ini = this.pola.find((satu) => posisi >= satu.mulai && posisi < satu.mulai + satu.durasi)
     return ini ? ini.kekuatan / 255 : 0
   }
@@ -116,7 +115,7 @@ class Pemutar {
     clearTimeout(this.pewaktuGetar)
     const posisi = this.posisiMs()
     if (posisi === null || !navigator.vibrate) return
-    navigator.vibrate(this.teredam ? 0 : polaPeramban(this.pola, posisi))
+    navigator.vibrate(this.bagian < 1 ? 0 : polaPeramban(this.pola, posisi))
     this.pewaktuGetar = window.setTimeout(() => this.getarkan(), PUTARAN_MS - posisi)
   }
 

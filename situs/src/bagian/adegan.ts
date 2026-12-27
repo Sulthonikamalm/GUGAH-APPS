@@ -1,4 +1,4 @@
-import { GOYANGAN, LANGKAH } from '../data/alarm'
+import { TANTANGAN } from '../data/tantangan'
 import { fajarDering, type KeadaanDering, type Tahap } from '../komponen/LayarBerdering'
 
 /** Awal setiap babak, dalam satuan tinggi layar yang digulir. */
@@ -41,8 +41,8 @@ function tahapPada(t: number): Tahap {
 /** Hitungan goyangan dan langkah dalam pecahan, supaya geraknya mengalir mengikuti gulir. */
 export const hitunganPada = (t: number) =>
   t < BABAK.langkah
-    ? bagian(t, BABAK.goyang + 0.15, BABAK.langkah - 0.15) * GOYANGAN.bawaan
-    : bagian(t, BABAK.langkah + 0.15, BABAK.jeda - 0.15) * LANGKAH.bawaan
+    ? bagian(t, BABAK.goyang + 0.15, BABAK.langkah - 0.15) * TANTANGAN.goyang.bawaan
+    : bagian(t, BABAK.langkah + 0.15, BABAK.jeda - 0.15) * TANTANGAN.langkah.bawaan
 
 /** Seluruh isi layar HP hanya bergantung pada [t], jadi bisa digulir maju dan mundur. */
 export function adeganPada(t: number): Adegan {
@@ -62,7 +62,7 @@ export function adeganPada(t: number): Adegan {
     keadaan: {
       tahap,
       hitungan: Math.floor(hitunganPada(t)),
-      target: tahap === 'goyang' ? GOYANGAN.bawaan : LANGKAH.bawaan,
+      target: tahap === 'goyang' ? TANTANGAN.goyang.bawaan : TANTANGAN.langkah.bawaan,
       sisaDetik: Math.ceil(tahap === 'jeda' ? sisaJeda : sisaJawab),
     },
     ditahan: t > BABAK.cek + 0.55 && t < BABAK.usai - 0.2,
@@ -83,7 +83,7 @@ export function fajarPada(t: number): number {
   if (t < BABAK.tengah) return antara(GELAP, 0.28, bagian(t, BABAK.gugah, BABAK.gugah + 0.5))
   if (t < BABAK.jeda) {
     const tahap = tahapPada(t)
-    const target = tahap === 'goyang' ? GOYANGAN.bawaan : LANGKAH.bawaan
+    const target = tahap === 'goyang' ? TANTANGAN.goyang.bawaan : TANTANGAN.langkah.bawaan
     return fajarDering({ tahap, hitungan: hitunganPada(t), target, sisaDetik: 0 })
   }
   if (t < BABAK.cek) return antara(0.72, 0.76, bagian(t, BABAK.jeda, BABAK.jeda + 0.3))

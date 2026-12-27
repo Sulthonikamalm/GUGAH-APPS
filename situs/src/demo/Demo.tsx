@@ -2,6 +2,9 @@ import gsap from 'gsap'
 import { useEffect, useRef, useState } from 'react'
 import './demo.css'
 import { useGerakBunyi } from '../bunyi/gerakBunyi'
+import { HitungCepat } from '../fokus/HitungCepat'
+import { KejarBola } from '../fokus/KejarBola'
+import { KemajuanFokus } from '../fokus/KemajuanFokus'
 import { gulirKe, useFajar, useMuncul } from '../gerak/gulir'
 import { useTahan } from '../gerak/useTahan'
 import { ALARM_PERAGAAN, waktu, type Alarm } from '../data/alarm'
@@ -102,9 +105,21 @@ export function Demo({ catatan }: { catatan: string }) {
               keadaan={keadaan}
               jam={waktu(
                 alarm.jam,
-                alarm.menit + { goyang: 0, langkah: 1, jeda: 2, cek: 7 }[keadaan.tahap],
+                alarm.menit + { goyang: 0, hitung: 0, bola: 1, langkah: 1, jeda: 2, cek: 7 }[keadaan.tahap],
               )}
               catatan={alarm.catatan}
+              fokus={
+                (keadaan.tahap === 'bola' || keadaan.tahap === 'hitung') && (
+                  <>
+                    <KemajuanFokus key={keadaan.tahap} tantangan={keadaan.tahap} {...keadaan} />
+                    {keadaan.tahap === 'bola' ? (
+                      <KejarBola hitungan={keadaan.hitungan} saatSelesai={demo.jawab} />
+                    ) : (
+                      <HitungCepat saatSelesai={demo.jawab} />
+                    )}
+                  </>
+                )
+              }
               sisaTahan={!cek && sisaDetik !== null ? sisaDetik : undefined}
               tombol={
                 keadaan.tahap !== 'jeda' && (

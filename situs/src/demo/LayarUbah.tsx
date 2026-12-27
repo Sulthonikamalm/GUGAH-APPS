@@ -2,6 +2,7 @@ import { useState } from 'react'
 import './layar-ubah.css'
 import { ringkasanHari, type Alarm } from '../data/alarm'
 import { KERAPATAN } from '../data/nada'
+import { ringkasanTantangan } from '../data/tantangan'
 import { namaNada } from '../komponen/LayarAlarm'
 import { PemilihHari } from '../komponen/PemilihHari'
 import { TombolUtama } from '../komponen/TombolUtama'
@@ -33,7 +34,7 @@ export function LayarUbah({
   const baris: [NamaPanel, string, string][] = [
     ['nada', 'Nada', namaNada(alarm.idNada)],
     ['getaran', 'Getaran', KERAPATAN[alarm.kerapatan]!],
-    ['tantangan', 'Tantangan', `${alarm.targetGoyangan} goyang, ${alarm.targetLangkah} langkah`],
+    ['tantangan', 'Tantangan', ringkasanTantangan(alarm.tantangan)],
   ]
 
   return (

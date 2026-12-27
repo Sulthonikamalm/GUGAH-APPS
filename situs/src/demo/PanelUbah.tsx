@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react'
 import { useBerbunyi, pemutar } from '../bunyi/pemutar'
-import { GOYANGAN, LANGKAH, type Alarm } from '../data/alarm'
+import type { Alarm } from '../data/alarm'
 import { KEKUATAN, KERAPATAN, NADA, putaranGiliran, susunPola, type IdNada } from '../data/nada'
+import { alihkan, jumlah, TANTANGAN, URUTAN } from '../data/tantangan'
 import { GarisWaktu } from '../komponen/GarisWaktu'
 import { PengaturTingkat } from '../komponen/PengaturTingkat'
+import { SakelarCair } from '../komponen/SakelarCair'
 import { TombolUtama } from '../komponen/TombolUtama'
 import { Kaca } from '../langit/Kaca'
 
@@ -108,26 +110,37 @@ function AturGetaran({ alarm, saatBerubah }: PropsIsi) {
   )
 }
 
-const tingkat = ({ bawaan, selang }: typeof GOYANGAN, nilai: number) => (nilai - bawaan) / selang
-const dariTingkat = ({ bawaan, selang }: typeof GOYANGAN, urutan: number) =>
-  bawaan + urutan * selang
-
-const AturTantangan = ({ alarm, saatBerubah }: PropsIsi) => (
+const AturTantangan = ({ alarm: { tantangan }, saatBerubah }: PropsIsi) => (
   <>
-    <p className="redup">Tantangan hanya bisa diperberat, tidak bisa lebih ringan dari bawaan.</p>
-    <PengaturTingkat
-      judul="Goyangkan HP"
-      teks={(nilai) => `${dariTingkat(GOYANGAN, nilai)} kali`}
-      nilai={tingkat(GOYANGAN, alarm.targetGoyangan)}
-      paling={tingkat(GOYANGAN, GOYANGAN.paling)}
-      saatBerubah={(nilai) => saatBerubah({ targetGoyangan: dariTingkat(GOYANGAN, nilai) })}
-    />
-    <PengaturTingkat
-      judul="Berjalan"
-      teks={(nilai) => `${dariTingkat(LANGKAH, nilai)} langkah`}
-      nilai={tingkat(LANGKAH, alarm.targetLangkah)}
-      paling={tingkat(LANGKAH, LANGKAH.paling)}
-      saatBerubah={(nilai) => saatBerubah({ targetLangkah: dariTingkat(LANGKAH, nilai) })}
-    />
+    <p className="redup">
+      Pilih yang harus selesai sebelum alarm berhenti. Lima menit kemudian Anda ditanya lagi.
+    </p>
+    {URUTAN.map((satu) => {
+      const { nama, bawaan, paling, selang } = TANTANGAN[satu]
+      const target = tantangan[satu]
+      const dari = (tingkat: number) => bawaan + tingkat * selang
+      return (
+        <div key={satu} className="panel__tantangan">
+          {target ? (
+            <PengaturTingkat
+              judul={nama}
+              teks={(tingkat) => jumlah(satu, dari(tingkat))}
+              nilai={(target - bawaan) / selang}
+              paling={(paling - bawaan) / selang}
+              saatBerubah={(tingkat) =>
+                saatBerubah({ tantangan: { ...tantangan, [satu]: dari(tingkat) } })
+              }
+            />
+          ) : (
+            <span>{nama}</span>
+          )}
+          <SakelarCair
+            nyala={!!target}
+            nama={nama}
+            saatBerubah={() => saatBerubah({ tantangan: alihkan(tantangan, satu) })}
+          />
+        </div>
+      )
+    })}
   </>
 )

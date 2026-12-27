@@ -32,7 +32,8 @@
 .ubin--izin { grid-area: 2 / 9 / 4 / 13; }
 .ubin--catatan { grid-area: 3 / 1 / 4 / 6; }
 .ubin--darurat { grid-area: 3 / 6 / 4 / 9; }
-.ubin--giliran { grid-area: 4 / 1 / 5 / 13; }
+.ubin--tantangan { grid-area: 4 / 1 / 5 / 13; }
+.ubin--giliran { grid-area: 5 / 1 / 6 / 13; }
 
 /* Volume: tabung cairan yang selalu terisi lagi. */
 .tabung {
@@ -84,6 +85,33 @@
 .tabung:has(:focus-visible) {
   outline: 2px solid var(--aksen);
   outline-offset: 4px;
+}
+
+/* Tantangan: bola yang langsung bisa dimainkan. */
+.ubin--tantangan {
+  flex-direction: row;
+  min-height: 460px;
+}
+
+.ubin--tantangan .ubin__kata {
+  display: flex;
+  flex: 0 1 23em;
+  flex-direction: column;
+}
+
+.ubin--tantangan .kemajuan-fokus {
+  margin-block: auto 0;
+  padding-top: 24px;
+  font-size: clamp(1.25rem, 1.55vw, 1.5rem);
+}
+
+/* Halaman tetap bisa digulir walaupun jarinya mulai dari arena. */
+.ubin--tantangan .arena {
+  width: auto;
+  border-radius: 28px;
+  background: var(--lekuk);
+  box-shadow: inset 0 0 0 1.2px var(--garis);
+  touch-action: pan-y;
 }
 
 /* Daya: HP yang tetap bergetar walaupun layarnya padam. */
@@ -264,6 +292,7 @@
   .ubin--catatan { grid-area: 3 / 1 / 4 / 4; }
   .ubin--darurat { grid-area: 4 / 1 / 5 / 3; }
   .ubin--giliran { grid-area: 4 / 3 / 5 / 7; }
+  .ubin--tantangan { grid-area: 5 / 1 / 6 / 7; }
   .ubin__hp { --skala-hp: 0.56; margin-right: 0; }
   .giliran { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .giliran li + li { border: 0; }
@@ -275,6 +304,9 @@
   .ubin--volume { flex-direction: row; align-items: center; }
   .tabung { flex: none; width: 110px; min-height: 230px; margin: 0; }
   .ubin--daya { flex-direction: column; min-height: 0; }
+  .ubin--tantangan { flex-direction: column; min-height: 0; }
+  .ubin--tantangan .ubin__kata { flex: none; }
+  .ubin--tantangan .arena { flex: none; width: 100%; height: 380px; }
   .ubin--daya .ubin__kata { padding-bottom: 0; }
   .ubin__hp { --skala-hp: 0.62; align-self: center; }
   .ubin__hp .ponsel { height: 330px; }

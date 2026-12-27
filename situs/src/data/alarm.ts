@@ -1,4 +1,5 @@
 import type { IdNada } from './nada'
+import { TANTANGAN, type Terpilih } from './tantangan'
 
 export interface Alarm {
   id: string
@@ -12,19 +13,14 @@ export interface Alarm {
   idNada: IdNada | 'bergilir'
   kerapatan: number
   kekuatan: number
-  targetGoyangan: number
-  targetLangkah: number
+  tantangan: Terpilih
 }
-
-export const GOYANGAN = { bawaan: 20, paling: 60, selang: 5 }
-export const LANGKAH = { bawaan: 30, paling: 100, selang: 10 }
 
 const bawaan = {
   idNada: 'bergilir',
   kerapatan: 3,
   kekuatan: 2,
-  targetGoyangan: GOYANGAN.bawaan,
-  targetLangkah: LANGKAH.bawaan,
+  tantangan: { goyang: TANTANGAN.goyang.bawaan, langkah: TANTANGAN.langkah.bawaan },
 } as const
 
 /** Data peragaan. Bukan milik siapa pun. */

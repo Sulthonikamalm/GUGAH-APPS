@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import './perjalanan.css'
-import { ALARM_PERAGAAN, LANGKAH } from '../data/alarm'
+import { ALARM_PERAGAAN } from '../data/alarm'
+import { TANTANGAN } from '../data/tantangan'
 import { AngkaCair } from '../komponen/AngkaCair'
 import { LayarAlarm } from '../komponen/LayarAlarm'
 import { LayarBerdering, angkaDering } from '../komponen/LayarBerdering'
@@ -147,7 +148,7 @@ export function Perjalanan() {
         </div>
 
         <div className="jejak" aria-hidden>
-          {Array.from({ length: LANGKAH.bawaan }, (_, urutan) => (
+          {Array.from({ length: TANTANGAN.langkah.bawaan }, (_, urutan) => (
             <span
               key={urutan}
               data-terisi={

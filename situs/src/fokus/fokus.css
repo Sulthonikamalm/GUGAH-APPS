@@ -1,0 +1,131 @@
+/* Ukuran di berkas ini memakai satuan layar aplikasi, bukan ukuran halaman. */
+.kemajuan-fokus {
+  margin-block: 8px 16px;
+}
+
+.kemajuan-fokus[data-diulang='true'] {
+  color: var(--aksen);
+  font-weight: 500;
+}
+
+.arena {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  overflow: clip;
+  overflow-clip-margin: 24px;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.arena__angka {
+  position: absolute;
+  inset: 0;
+  height: 168px;
+  margin: auto;
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+/* Digambar sebesar bola terbesar lalu dikecilkan, supaya tepinya selalu tajam. */
+.arena__bola,
+.arena__letusan {
+  position: absolute;
+  top: -46px;
+  left: -46px;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.arena__bola {
+  --sisa: 1;
+  background:
+    radial-gradient(circle at 34% 30%, #ffffffd9, #fff0 26%),
+    linear-gradient(var(--cairan-atas), var(--cairan-bawah));
+  box-shadow: 0 11px 28px #00000073;
+}
+
+.arena__bola svg {
+  position: absolute;
+  inset: -18px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--aksen);
+  stroke-width: 0.1;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--sisa));
+  rotate: -90deg;
+}
+
+.arena__letusan {
+  opacity: 0;
+  box-shadow: 0 0 0 3px var(--aksen);
+}
+
+.hitung {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.hitung__soal {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 76px;
+  font-size: 64px;
+  font-weight: 300;
+}
+
+.hitung__soal .angka {
+  height: 76px;
+}
+
+.hitung__jawaban {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  font-size: 34px;
+  font-weight: 300;
+}
+
+.hitung__jawaban .angka {
+  height: 44px;
+}
+
+.hitung__papan {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.hitung__papan button {
+  display: grid;
+  place-items: center;
+  border-radius: 28px;
+  font-size: 34px;
+  font-weight: 300;
+  touch-action: manipulation;
+}
+
+.hitung__papan svg {
+  width: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hitung__papan .hitung__kirim {
+  color: var(--di-aksen);
+}

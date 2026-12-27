@@ -99,6 +99,19 @@
   from { translate: 0 80px; }
 }
 
+.panel__tantangan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.panel__tantangan .pengatur {
+  flex: 1;
+}
+
 .pilihan {
   max-height: 480px;
   margin-inline: -8px;
