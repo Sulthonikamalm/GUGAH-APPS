@@ -87,8 +87,8 @@ class KendaliAlarm extends ChangeNotifier {
     }
   }
 
-  Future<KodeKesalahan?> dengarkan(String idNada) =>
-      _kerjakan(() => _jembatan.mulaiPratinjau(idNada));
+  Future<KodeKesalahan?> dengarkan(String idNada, PengaturanGetar getar) =>
+      _kerjakan(() => _jembatan.mulaiPratinjau(idNada, getar));
 
   Future<KodeKesalahan?> berhentiMendengarkan() =>
       _kerjakan(_jembatan.hentikanPratinjau);

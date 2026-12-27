@@ -15,10 +15,24 @@ import 'layar_pilih_nada.dart';
 import 'pemilih_hari.dart';
 import 'pemilih_jam.dart';
 
+/// Membuka layar getaran milik fitur lain. Hasil kosong berarti dibatalkan.
+typedef AturGetaran =
+    Future<PengaturanGetar?> Function(
+      BuildContext context,
+      Nada nada,
+      PengaturanGetar getar,
+    );
+
 class LayarUbahAlarm extends StatefulWidget {
-  const LayarUbahAlarm({required this.kendali, this.asal, super.key});
+  const LayarUbahAlarm({
+    required this.kendali,
+    required this.aturGetaran,
+    this.asal,
+    super.key,
+  });
 
   final KendaliAlarm kendali;
+  final AturGetaran aturGetaran;
 
   /// Kosong berarti membuat alarm baru.
   final Alarm? asal;
@@ -83,18 +97,34 @@ class _LayarUbahAlarmState extends State<LayarUbahAlarm> {
       return;
     }
     setState(() => _sibuk = false);
-    kabarkanKesalahan(context, kesalahan);
+    kabarkan(context, Teks.kesalahan(kesalahan));
   }
 
   Future<void> _pilihNada() async {
     final idNada = await Navigator.of(context).push(
       MaterialPageRoute<String>(
-        builder: (_) =>
-            LayarPilihNada(kendali: widget.kendali, idAwal: _alarm.idNada),
+        builder: (_) => LayarPilihNada(
+          kendali: widget.kendali,
+          idAwal: _alarm.idNada,
+          getar: _alarm.pengaturanGetar,
+        ),
       ),
     );
     if (idNada != null && idNada != _alarm.idNada && mounted) {
       _ganti(_alarm.salin(idNada: idNada));
+    }
+  }
+
+  Future<void> _aturGetaran() async {
+    final keadaan = widget.kendali.keadaan;
+    if (keadaan is! AlarmSiap) return;
+    final getar = await widget.aturGetaran(
+      context,
+      keadaan.nadaUntuk(_alarm.idNada),
+      _alarm.pengaturanGetar,
+    );
+    if (getar != null && mounted) {
+      _ganti(_alarm.salin(pengaturanGetar: getar));
     }
   }
 
@@ -179,6 +209,15 @@ class _LayarUbahAlarmState extends State<LayarUbahAlarm> {
                   }, style: Huruf.judul.copyWith(color: Warna.aksen)),
                   saatDiketuk: _pilihNada,
                 ),
+              ),
+              const GarisPemisah(),
+              BarisInformasi(
+                judul: Teks.getaran,
+                akhir: Text(
+                  Teks.namaKerapatan(_alarm.pengaturanGetar.kerapatan),
+                  style: Huruf.judul.copyWith(color: Warna.aksen),
+                ),
+                saatDiketuk: _aturGetaran,
               ),
               const GarisPemisah(),
               TextField(

@@ -33,6 +33,21 @@ void main() {
     ]);
   });
 
+  test('hentakan terbaca, dan lagu panjang diputar sampai detik ke-120', () {
+    final hentakan = Hentakan.dariJson(
+      (contohData['hentakan'] as List).last as Json,
+    );
+    expect(
+      (hentakan.mulaiMs, hentakan.durasiMs, hentakan.kekuatan),
+      (2000, 160, 180),
+    );
+    final putaran = [
+      for (final json in contohData['nada'] as List)
+        Nada.dariJson(json as Json).putaranMs,
+    ];
+    expect(putaran, [8000, 120000]);
+  });
+
   test('kode kesalahan asing tidak membuat aplikasi gagal', () {
     expect(KodeKesalahan.dari('SESI_AKTIF'), KodeKesalahan.sesiAktif);
     expect(KodeKesalahan.dari('ENTAH'), KodeKesalahan.tidakDikenal);

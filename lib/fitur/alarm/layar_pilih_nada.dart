@@ -16,11 +16,15 @@ class LayarPilihNada extends StatefulWidget {
   const LayarPilihNada({
     required this.kendali,
     required this.idAwal,
+    required this.getar,
     super.key,
   });
 
   final KendaliAlarm kendali;
   final String idAwal;
+
+  /// Pengaturan getar alarm, supaya yang dicoba sama dengan yang nanti berbunyi.
+  final PengaturanGetar getar;
 
   @override
   State<LayarPilihNada> createState() => _LayarPilihNadaState();
@@ -45,7 +49,7 @@ class _LayarPilihNadaState extends State<LayarPilihNada> {
     _kabarkan(
       berhenti
           ? await widget.kendali.berhentiMendengarkan()
-          : await widget.kendali.dengarkan(nada.id),
+          : await widget.kendali.dengarkan(nada.id, widget.getar),
     );
   }
 
@@ -58,7 +62,9 @@ class _LayarPilihNadaState extends State<LayarPilihNada> {
   }
 
   void _kabarkan(KodeKesalahan? kesalahan) {
-    if (kesalahan != null && mounted) kabarkanKesalahan(context, kesalahan);
+    if (kesalahan != null && mounted) {
+      kabarkan(context, Teks.kesalahan(kesalahan));
+    }
   }
 
   @override

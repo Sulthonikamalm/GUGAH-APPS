@@ -47,6 +47,7 @@ class JembatanTiruan {
     'ambilSemuaAlarm': jsonEncode(contohData['alarm']),
     'ambilSemuaNada': jsonEncode(contohData['nada']),
     'periksaKesiapan': '[]',
+    'susunPola': jsonEncode(contohData['hentakan']),
     'simpanAlarm': jsonEncode((contohData['alarm'] as List).first),
   };
 

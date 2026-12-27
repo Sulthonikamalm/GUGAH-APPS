@@ -15,9 +15,14 @@ import 'kendali_alarm.dart';
 import 'layar_ubah_alarm.dart';
 
 class LayarDaftarAlarm extends StatefulWidget {
-  const LayarDaftarAlarm({required this.kendali, super.key});
+  const LayarDaftarAlarm({
+    required this.kendali,
+    required this.aturGetaran,
+    super.key,
+  });
 
   final KendaliAlarm kendali;
+  final AturGetaran aturGetaran;
 
   @override
   State<LayarDaftarAlarm> createState() => _LayarDaftarAlarmState();
@@ -60,7 +65,11 @@ class _LayarDaftarAlarmState extends State<LayarDaftarAlarm> {
   Future<void> _bukaUbah(Alarm? alarm) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => LayarUbahAlarm(kendali: widget.kendali, asal: alarm),
+        builder: (_) => LayarUbahAlarm(
+          kendali: widget.kendali,
+          aturGetaran: widget.aturGetaran,
+          asal: alarm,
+        ),
       ),
     );
     if (mounted) _aturLangit();
@@ -68,7 +77,9 @@ class _LayarDaftarAlarmState extends State<LayarDaftarAlarm> {
 
   Future<void> _ubahAktif(Alarm alarm, bool aktif) async {
     final kesalahan = await widget.kendali.simpan(alarm.salin(aktif: aktif));
-    if (kesalahan != null && mounted) kabarkanKesalahan(context, kesalahan);
+    if (kesalahan != null && mounted) {
+      kabarkan(context, Teks.kesalahan(kesalahan));
+    }
   }
 
   @override

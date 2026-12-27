@@ -10,6 +10,7 @@ import 'fitur/alarm/kendali_alarm.dart';
 import 'fitur/alarm/layar_daftar_alarm.dart';
 import 'fitur/berdering/kendali_berdering.dart';
 import 'fitur/berdering/layar_berdering.dart';
+import 'fitur/getaran/layar_atur_getaran.dart';
 import 'jembatan/jembatan.dart';
 
 class AplikasiGugah extends StatefulWidget {
@@ -77,6 +78,17 @@ class _AplikasiGugahState extends State<AplikasiGugah> {
       ),
       child: LatarLangit(program: widget.programKaca, child: child!),
     ),
-    home: LayarDaftarAlarm(kendali: _kendaliAlarm),
+    home: LayarDaftarAlarm(
+      kendali: _kendaliAlarm,
+      aturGetaran: (context, nada, getar) => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => LayarAturGetaran(
+            jembatan: widget.jembatan,
+            nada: nada,
+            awal: getar,
+          ),
+        ),
+      ),
+    ),
   );
 }

@@ -1,6 +1,8 @@
 /// Model kontrak jembatan. Bentuk JSON-nya sama dengan `PemetaJson` di Kotlin.
 library;
 
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 
 typedef Json = Map<String, dynamic>;
@@ -62,6 +64,7 @@ class Alarm {
     String? label,
     bool? aktif,
     String? idNada,
+    PengaturanGetar? pengaturanGetar,
   }) => Alarm(
     id: id,
     jam: jam ?? this.jam,
@@ -70,7 +73,7 @@ class Alarm {
     label: label ?? this.label,
     aktif: aktif ?? this.aktif,
     idNada: idNada ?? this.idNada,
-    pengaturanGetar: pengaturanGetar,
+    pengaturanGetar: pengaturanGetar ?? this.pengaturanGetar,
     targetGoyangan: targetGoyangan,
     targetLangkah: targetLangkah,
     disimpanPada: disimpanPada,
@@ -119,9 +122,24 @@ class PengaturanGetar {
           TambahanGetar.dariJson(satu as Json),
       ];
 
+  static const tambahanMaksimum = 20;
+
+  /// 1 (jarang) sampai 5 (tanpa ampun).
   final int kerapatan;
+
+  /// 1 (ringan) sampai 3 (hebat).
   final int kekuatan;
   final List<TambahanGetar> tambahan;
+
+  PengaturanGetar salin({
+    int? kerapatan,
+    int? kekuatan,
+    List<TambahanGetar>? tambahan,
+  }) => PengaturanGetar(
+    kerapatan: kerapatan ?? this.kerapatan,
+    kekuatan: kekuatan ?? this.kekuatan,
+    tambahan: tambahan ?? this.tambahan,
+  );
 
   Json keJson() => {
     'kerapatan': kerapatan,
@@ -132,6 +150,13 @@ class PengaturanGetar {
 
 @immutable
 class TambahanGetar {
+  const TambahanGetar({
+    required this.mulaiMs,
+    this.durasiMs = 400,
+    this.kekuatan = 255,
+    this.ulangTiapMs,
+  });
+
   TambahanGetar.dariJson(Json json)
     : mulaiMs = json['mulaiMs'] as int,
       durasiMs = json['durasiMs'] as int,
@@ -154,6 +179,18 @@ class TambahanGetar {
 }
 
 @immutable
+class Hentakan {
+  Hentakan.dariJson(Json json)
+    : mulaiMs = json['mulaiMs'] as int,
+      durasiMs = json['durasiMs'] as int,
+      kekuatan = json['kekuatan'] as int;
+
+  final int mulaiMs;
+  final int durasiMs;
+  final int kekuatan;
+}
+
+@immutable
 class Nada {
   Nada.dariJson(Json json)
     : id = json['id'] as String,
@@ -165,6 +202,9 @@ class Nada {
   final String nama;
   final int durasiMs;
   final bool bawaan;
+
+  /// Lagu panjang diulang di detik ke-120, sama dengan batas analisis di Kotlin.
+  int get putaranMs => min(durasiMs, 120000);
 }
 
 enum JenisSyarat {
@@ -194,6 +234,7 @@ enum KodeKesalahan {
   dataRusak('DATA_RUSAK'),
   sesiAktif('SESI_AKTIF'),
   syaratBelumTerpenuhi('SYARAT_BELUM_TERPENUHI'),
+  nadaTidakAda('NADA_TIDAK_ADA'),
   formatTidakDidukung('FORMAT_TIDAK_DIDUKUNG'),
   ruangPenuh('RUANG_PENUH'),
   tahapTidakSesuai('TAHAP_TIDAK_SESUAI'),

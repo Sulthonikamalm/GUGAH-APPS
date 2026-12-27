@@ -42,8 +42,16 @@ class Jembatan {
     return hasil == null ? null : Nada.dariJson(jsonDecode(hasil) as Json);
   }
 
-  Future<void> mulaiPratinjau(String idNada) =>
-      _minta('mulaiPratinjau', idNada);
+  Future<List<Hentakan>> susunPola(String idNada, PengaturanGetar pengaturan) =>
+      _mintaDaftar(
+        'susunPola',
+        Hentakan.dariJson,
+        _nadaDanGetar(idNada, pengaturan),
+      );
+
+  /// Bila nada yang sama sedang berbunyi, hanya getarannya yang diganti.
+  Future<void> mulaiPratinjau(String idNada, PengaturanGetar pengaturan) =>
+      _minta('mulaiPratinjau', _nadaDanGetar(idNada, pengaturan));
 
   Future<void> hentikanPratinjau() => _minta('hentikanPratinjau');
 
@@ -61,11 +69,15 @@ class Jembatan {
 
   Future<List<T>> _mintaDaftar<T>(
     String nama,
-    T Function(Json) dariJson,
-  ) async => [
-    for (final satu in jsonDecode((await _minta(nama))!) as List)
+    T Function(Json) dariJson, [
+    String? isi,
+  ]) async => [
+    for (final satu in jsonDecode((await _minta(nama, isi))!) as List)
       dariJson(satu as Json),
   ];
+
+  String _nadaDanGetar(String idNada, PengaturanGetar pengaturan) =>
+      jsonEncode({'idNada': idNada, 'pengaturan': pengaturan.keJson()});
 
   Future<String?> _minta(String nama, [String? isi]) async {
     try {

@@ -14,7 +14,7 @@ class PemilihJam extends StatelessWidget {
     super.key,
   });
 
-  static const _tinggiLensa = 124.0;
+  static const _tinggiLensa = 112.0;
 
   final int jam;
   final int menit;
@@ -22,7 +22,7 @@ class PemilihJam extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: _Roda.jarakAngka * 2.9,
+    height: _Roda.jarakAngka * 2.7,
     child: Stack(
       alignment: Alignment.center,
       children: [
@@ -62,7 +62,7 @@ class _Roda extends StatefulWidget {
   });
 
   static const tinggiAngka = 76.0;
-  static const jarakAngka = 104.0;
+  static const jarakAngka = 92.0;
   static const _lebar = 142.0;
 
   final String nama;

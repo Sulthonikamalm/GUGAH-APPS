@@ -23,6 +23,42 @@ abstract final class Teks {
   static const jam = 'Jam';
   static const menit = 'Menit';
 
+  static const getaran = 'Getaran';
+  static const pakaiGetaran = 'Pakai getaran ini';
+  static const coba = 'Coba';
+  static const berhenti = 'Berhenti';
+  static const petunjukTambah = 'Ketuk garis waktu untuk menambah getaran.';
+  static const tambahanPenuh = 'Sudah 20 getaran tambahan, batas terbanyak.';
+  static const kerapatan = 'Kerapatan';
+  static const kekuatan = 'Kekuatan';
+  static const mulaiPada = 'Mulai';
+  static const lamaGetar = 'Lama';
+  static const ulang = 'Ulangi';
+  static const selesai = 'Selesai';
+  static const sekali = 'Sekali saja';
+
+  static const _kerapatan = [
+    'Jarang',
+    'Santai',
+    'Sedang',
+    'Rapat',
+    'Tanpa ampun',
+  ];
+  static const _kekuatan = ['Ringan', 'Kuat', 'Hebat'];
+
+  static String namaKerapatan(int tingkat) => _kerapatan[tingkat - 1];
+  static String namaKekuatan(int tingkat) => _kekuatan[tingkat - 1];
+
+  static String detik(int ms) =>
+      '${(ms / 1000).toStringAsFixed(ms % 100 == 0 ? 1 : 2).replaceAll('.', ',')} detik';
+
+  static String persen(num bagian) => '${(bagian * 100).round()}%';
+
+  static String ulangTiap(int? ms) => ms == null ? sekali : 'Tiap ${detik(ms)}';
+
+  static String rasaGetaran(num bagian, int terpanjangMs) =>
+      'Bergetar ${persen(bagian)} dari waktu, paling lama ${detik(terpanjangMs)}.';
+
   static const pilihNada = 'Pilih nada';
   static const ambilDariHp = 'Pakai lagu dari HP';
   static const batasLagu = 'Paling besar 20 MB';
@@ -140,6 +176,7 @@ abstract final class Teks {
       'Alarm sedang berdering, jadi belum bisa diubah.',
     KodeKesalahan.syaratBelumTerpenuhi =>
       'Izinkan dulu syarat di bagian atas, baru alarm bisa diaktifkan.',
+    KodeKesalahan.nadaTidakAda => 'Lagu ini sudah tidak ada. Pilih nada lain.',
     KodeKesalahan.formatTidakDidukung =>
       'Berkas ini tidak bisa diputar. Coba lagu lain.',
     KodeKesalahan.ruangPenuh =>
