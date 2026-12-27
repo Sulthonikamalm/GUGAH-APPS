@@ -1,7 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gugah/aplikasi.dart';
+import 'package:gugah/bersama/komponen/angka_cair.dart';
+import 'package:gugah/bersama/komponen/sakelar_cair.dart';
 import 'package:gugah/bersama/teks.dart';
+import 'package:gugah/fitur/alarm/alarm_berikutnya.dart';
 import 'package:gugah/jembatan/jembatan.dart';
 import 'package:gugah/jembatan/model.dart';
 
@@ -10,41 +15,81 @@ import 'bantuan/jembatan_tiruan.dart';
 void main() {
   late JembatanTiruan tiruan;
 
-  Future<void> buka(WidgetTester penguji) async {
+  Finder angka(String teks) => find.byWidgetPredicate(
+    (widget) => widget is AngkaCair && widget.teks == teks,
+  );
+
+  Future<void> buka(
+    WidgetTester penguji, {
+    Map<String, Object?> jawaban = const {},
+  }) async {
     // Ukuran layar Redmi Note 11.
     penguji.view
       ..physicalSize = const Size(1080, 2400)
       ..devicePixelRatio = 2.75;
     addTearDown(penguji.view.reset);
-    tiruan = JembatanTiruan();
+    tiruan = JembatanTiruan()..jawaban.addAll(jawaban);
     await penguji.pumpWidget(AplikasiGugah(jembatan: Jembatan()));
     await penguji.pumpAndSettle();
   }
 
-  testWidgets('daftar menampilkan jam, hari, dan nada', (penguji) async {
-    await buka(penguji);
-    expect(find.text('05.00'), findsOneWidget);
-    expect(find.text('Hari kerja'), findsOneWidget);
-    expect(find.text('Kuliah pagi · Gugah'), findsOneWidget);
-    expect(find.text(Teks.peringatanKesiapan), findsNothing);
+  testWidgets('alarm berikutnya menjadi pusat, sisanya di daftar', (
+    penguji,
+  ) async {
+    await buka(
+      penguji,
+      jawaban: {
+        'ambilJadwalBerikutnya': jsonEncode({
+          'idAlarm': 'a1',
+          'waktuBunyi': DateTime.now()
+              .add(const Duration(hours: 7, minutes: 12))
+              .millisecondsSinceEpoch,
+        }),
+      },
+    );
+    final pusat = find.byType(AlarmBerikutnya);
+    expect(find.descendant(of: pusat, matching: angka('05.00')), findsOne);
+    expect(find.textContaining('7 jam 12 menit lagi'), findsOne);
+    expect(find.text('Kuliah pagi  ·  Sen–Jum  ·  Gugah'), findsOne);
+    expect(angka('05.00'), findsOne);
+    expect(angka('23.59'), findsOne);
+  });
+
+  testWidgets('tanpa alarm aktif, pemilik diberi tahu', (penguji) async {
+    await buka(penguji, jawaban: {'ambilSemuaAlarm': '[]'});
+    expect(find.text(Teks.tanpaAlarm), findsOne);
+  });
+
+  testWidgets('syarat yang kurang membuka pengaturan yang tepat', (
+    penguji,
+  ) async {
+    await buka(
+      penguji,
+      jawaban: {'periksaKesiapan': jsonEncode(contohData['hasilPeriksa'])},
+    );
+    await penguji.tap(find.text(Teks.namaSyarat(JenisSyarat.baterai)));
+    expect(tiruan.panggilanMasuk.last.method, 'bukaPengaturan');
+    expect(tiruan.panggilanMasuk.last.arguments, 'BATERAI');
   });
 
   testWidgets('sakelar mengirim perubahan ke Kotlin', (penguji) async {
     await buka(penguji);
-    await penguji.tap(find.byType(Switch).first);
+    await penguji.tap(find.byType(SakelarCair).first);
     await penguji.pumpAndSettle();
     expect(tiruan.isiTerakhir('simpanAlarm')['aktif'], false);
   });
 
   testWidgets('penolakan sakelar ditampilkan ke pemilik', (penguji) async {
-    await buka(penguji);
-    tiruan.jawaban['simpanAlarm'] = KodeKesalahan.syaratBelumTerpenuhi;
-    await penguji.tap(find.byType(Switch).last);
+    await buka(
+      penguji,
+      jawaban: {'simpanAlarm': KodeKesalahan.syaratBelumTerpenuhi},
+    );
+    await penguji.tap(find.byType(SakelarCair).last);
     await penguji.pump();
     await penguji.pump();
     expect(
       find.text(Teks.kesalahan(KodeKesalahan.syaratBelumTerpenuhi)),
-      findsOneWidget,
+      findsOne,
     );
   });
 
@@ -55,12 +100,13 @@ void main() {
     await penguji.tap(find.text(Teks.tambahAlarm));
     await penguji.pumpAndSettle();
     await penguji.tap(find.text('Rab'));
-    await penguji.pump();
+    await penguji.pumpAndSettle();
     await penguji.tap(find.text('Sen'));
-    await penguji.tap(find.text('Gugah'));
+    await penguji.pumpAndSettle();
+    await penguji.tap(find.text(Teks.nada));
     await penguji.pumpAndSettle();
     await penguji.tap(find.text('Lagu saya'));
-    await penguji.pumpAndSettle();
+    await penguji.pump(const Duration(milliseconds: 300));
     expect(tiruan.dipanggil('mulaiPratinjau'), isTrue);
     await penguji.tap(find.text(Teks.pakaiNada));
     await penguji.pumpAndSettle();
@@ -72,34 +118,48 @@ void main() {
     expect(isi['id'], '');
     expect(isi['hari'], [1, 3]);
     expect(isi['idNada'], 'n1');
-    expect(find.text(Teks.alarmSaya), findsOneWidget);
+    expect(find.text(Teks.tambahAlarm), findsOne);
   });
 
   testWidgets('keluar dengan perubahan meminta konfirmasi', (penguji) async {
     await buka(penguji);
-    await penguji.tap(find.text('05.00'));
+    await penguji.tap(angka('05.00'));
     await penguji.pumpAndSettle();
     await penguji.tap(find.text('Min'));
-    await penguji.pump();
-    await penguji.tap(find.byType(BackButton));
     await penguji.pumpAndSettle();
-    expect(find.text(Teks.buangPerubahan), findsOneWidget);
+    await penguji.tap(find.bySemanticsLabel(Teks.kembali));
+    await penguji.pumpAndSettle();
+    expect(find.text(Teks.buangPerubahan), findsOne);
 
     await penguji.tap(find.text(Teks.buang));
     await penguji.pumpAndSettle();
-    expect(find.text(Teks.alarmSaya), findsOneWidget);
+    expect(find.text(Teks.tambahAlarm), findsOne);
     expect(tiruan.dipanggil('simpanAlarm'), isFalse);
   });
 
   testWidgets('hapus alarm meminta konfirmasi', (penguji) async {
     await buka(penguji);
-    await penguji.tap(find.text('05.00'));
+    await penguji.tap(angka('05.00'));
     await penguji.pumpAndSettle();
-    await penguji.tap(find.byTooltip(Teks.hapusAlarm));
+    await penguji.tap(find.bySemanticsLabel(Teks.hapusAlarm));
     await penguji.pumpAndSettle();
+    expect(tiruan.dipanggil('hapusAlarm'), isFalse);
     await penguji.tap(find.text(Teks.hapus));
     await penguji.pumpAndSettle();
     expect(tiruan.dipanggil('hapusAlarm'), isTrue);
-    expect(find.text(Teks.alarmSaya), findsOneWidget);
+    expect(find.text(Teks.tambahAlarm), findsOne);
+  });
+
+  testWidgets('huruf HP yang diperbesar tidak membuat isi meluber', (
+    penguji,
+  ) async {
+    penguji.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(penguji.platformDispatcher.clearTextScaleFactorTestValue);
+    await buka(penguji);
+    await penguji.tap(angka('05.00'));
+    await penguji.pumpAndSettle();
+    await penguji.tap(find.text(Teks.nada));
+    await penguji.pumpAndSettle();
+    expect(penguji.takeException(), isNull);
   });
 }

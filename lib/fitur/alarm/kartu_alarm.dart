@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../bersama/kaca/kaca.dart';
+import '../../bersama/komponen/angka_cair.dart';
+import '../../bersama/komponen/sakelar_cair.dart';
 import '../../bersama/teks.dart';
 import '../../bersama/tema.dart';
 import '../../jembatan/model.dart';
@@ -7,64 +10,53 @@ import '../../jembatan/model.dart';
 class KartuAlarm extends StatelessWidget {
   const KartuAlarm({
     required this.alarm,
-    required this.namaNada,
     required this.saatDiketuk,
     required this.saatDiaktifkan,
     super.key,
   });
 
   final Alarm alarm;
-  final String namaNada;
   final VoidCallback saatDiketuk;
   final ValueChanged<bool> saatDiaktifkan;
 
   @override
-  Widget build(BuildContext context) {
-    final warnaJam = alarm.aktif ? Warna.teks : Warna.teksRedup;
-    final jam = Teks.waktu(alarm.jam, alarm.menit);
-    return Material(
-      color: Warna.kartu,
-      borderRadius: BorderRadius.circular(Jarak.besar),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: saatDiketuk,
-        child: Padding(
-          padding: const EdgeInsets.all(Jarak.sedang + Jarak.kecil / 2),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(jam, style: Huruf.jamKartu.copyWith(color: warnaJam)),
-                    const SizedBox(height: Jarak.kecil / 2),
-                    Text(
-                      Teks.ringkasanHari(alarm.hari),
-                      style: Huruf.isi.copyWith(
-                        color: alarm.aktif ? Warna.aksen : Warna.teksRedup,
-                      ),
-                    ),
-                    const SizedBox(height: Jarak.kecil / 2),
-                    Text(
-                      [
-                        if (alarm.label.isNotEmpty) alarm.label,
-                        namaNada,
-                      ].join(' · '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Huruf.keterangan,
-                    ),
-                  ],
-                ),
-              ),
-              Semantics(
-                label: jam,
-                child: Switch(value: alarm.aktif, onChanged: saatDiaktifkan),
-              ),
-            ],
+  Widget build(BuildContext context) => Kaca(
+    saatDiketuk: saatDiketuk,
+    padding: const EdgeInsets.fromLTRB(
+      Jarak.tepi,
+      Jarak.sedang,
+      Jarak.sedang,
+      Jarak.sedang,
+    ),
+    child: Row(
+      spacing: Jarak.tepi,
+      children: [
+        AnimatedOpacity(
+          opacity: alarm.aktif ? 1 : 0.5,
+          duration: Durations.medium2,
+          child: AngkaCair(
+            Teks.waktu(alarm.jam, alarm.menit),
+            tinggi: 34,
+            tebal: 0.11,
           ),
         ),
-      ),
-    );
-  }
+        Expanded(
+          child: Text(
+            [
+              if (alarm.label.isNotEmpty) alarm.label,
+              Teks.ringkasanHari(alarm.hari),
+            ].join('\n'),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Huruf.keterangan,
+          ),
+        ),
+        SakelarCair(
+          nyala: alarm.aktif,
+          nama: Teks.nyalakanAlarm,
+          saatBerubah: saatDiaktifkan,
+        ),
+      ],
+    ),
+  );
 }

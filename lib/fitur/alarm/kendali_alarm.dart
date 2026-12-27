@@ -22,11 +22,13 @@ class AlarmSiap extends KeadaanAlarm {
     required this.daftarAlarm,
     required this.daftarNada,
     required this.syaratKurang,
+    required this.berikutnya,
   });
 
   final List<Alarm> daftarAlarm;
   final List<Nada> daftarNada;
   final List<HasilPeriksa> syaratKurang;
+  final JadwalBerikutnya? berikutnya;
 
   Nada nadaUntuk(String idNada) => daftarNada.firstWhere(
     (nada) => nada.id == idNada,
@@ -49,10 +51,12 @@ class KendaliAlarm extends ChangeNotifier {
       final daftarAlarm = await _jembatan.ambilSemuaAlarm();
       final daftarNada = await _jembatan.ambilSemuaNada();
       final syarat = await _jembatan.periksaKesiapan();
+      final berikutnya = await _jembatan.ambilJadwalBerikutnya();
       _ubah(
         AlarmSiap(
           daftarAlarm: daftarAlarm,
           daftarNada: daftarNada,
+          berikutnya: berikutnya,
           syaratKurang: [
             for (final satu in syarat)
               if (!satu.terpenuhi) satu,

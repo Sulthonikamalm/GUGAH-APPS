@@ -27,7 +27,7 @@ void main() {
     tiruan.siarkanDering(berdering: false);
     await penguji.pumpAndSettle();
     expect(find.text(Teks.waktunyaBangun), findsNothing);
-    expect(find.text(Teks.alarmSaya), findsOneWidget);
+    expect(find.text(Teks.tambahAlarm), findsOneWidget);
   });
 
   testWidgets('tombol kembali tidak menutup layar', (penguji) async {

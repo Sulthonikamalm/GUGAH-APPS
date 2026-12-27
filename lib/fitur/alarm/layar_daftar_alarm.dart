@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../bersama/kaca/kaca.dart';
+import '../../bersama/kaca/langit.dart';
 import '../../bersama/komponen/baris_informasi.dart';
+import '../../bersama/komponen/daftar_memudar.dart';
 import '../../bersama/komponen/tombol_utama.dart';
 import '../../bersama/teks.dart';
 import '../../bersama/tema.dart';
 import '../../jembatan/model.dart';
+import 'alarm_berikutnya.dart';
 import 'kartu_alarm.dart';
 import 'kendali_alarm.dart';
 import 'layar_ubah_alarm.dart';
@@ -26,20 +30,40 @@ class _LayarDaftarAlarmState extends State<LayarDaftarAlarm> {
     super.initState();
     // Syarat bisa berubah selama pemilik membuka pengaturan HP.
     _siklus = AppLifecycleListener(onResume: widget.kendali.muat);
-    widget.kendali.muat();
+    widget.kendali
+      ..addListener(_aturLangit)
+      ..muat();
   }
 
   @override
   void dispose() {
+    widget.kendali.removeListener(_aturLangit);
     _siklus.dispose();
     super.dispose();
   }
 
-  void _bukaUbah(Alarm? alarm) => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => LayarUbahAlarm(kendali: widget.kendali, asal: alarm),
-    ),
-  );
+  /// Ufuk makin terang saat alarm berikutnya makin dekat.
+  void _aturLangit() {
+    final keadaan = widget.kendali.keadaan;
+    if (keadaan is! AlarmSiap || !mounted) return;
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    const terjauh = 12.0, paling = 0.36, redup = 0.14;
+    final waktu = keadaan.berikutnya?.waktuBunyi;
+    final sisaJam = waktu == null
+        ? terjauh
+        : waktu.difference(DateTime.now()).inMinutes / Duration.minutesPerHour;
+    final dekat = 1 - (sisaJam / terjauh).clamp(0.0, 1.0);
+    Langit.dari(context).menuju(redup + (paling - redup) * dekat);
+  }
+
+  Future<void> _bukaUbah(Alarm? alarm) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LayarUbahAlarm(kendali: widget.kendali, asal: alarm),
+      ),
+    );
+    if (mounted) _aturLangit();
+  }
 
   Future<void> _ubahAktif(Alarm alarm, bool aktif) async {
     final kesalahan = await widget.kendali.simpan(alarm.salin(aktif: aktif));
@@ -55,7 +79,7 @@ class _LayarDaftarAlarmState extends State<LayarDaftarAlarm> {
       child: ListenableBuilder(
         listenable: widget.kendali,
         builder: (context, _) => switch (widget.kendali.keadaan) {
-          AlarmMemuat() => const Center(child: CircularProgressIndicator()),
+          AlarmMemuat() => const SizedBox.shrink(),
           AlarmGagal(:final kode) => _Gagal(
             pesan: Teks.kesalahan(kode),
             cobaLagi: widget.kendali.muat,
@@ -80,94 +104,117 @@ class _Isi extends StatelessWidget {
     required this.bukaPengaturan,
   });
 
+  static const _ruangTombol = Jarak.tinggiTombol + Jarak.besar * 2;
+
   final AlarmSiap siap;
   final ValueChanged<Alarm?> saatDiketuk;
   final void Function(Alarm alarm, bool aktif) saatDiaktifkan;
   final ValueChanged<JenisSyarat> bukaPengaturan;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Expanded(
-        child: ListView(
-          padding: const EdgeInsets.all(Jarak.sedang),
-          children: [
-            const Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: Jarak.kecil,
-                vertical: Jarak.sedang,
-              ),
-              child: Text(Teks.alarmSaya, style: Huruf.judulLayar),
+  Widget build(BuildContext context) {
+    final berikutnya = siap.berikutnya;
+    final utama = siap.daftarAlarm
+        .where((alarm) => alarm.id == berikutnya?.idAlarm)
+        .firstOrNull;
+    final lainnya = [
+      for (final alarm in siap.daftarAlarm)
+        if (alarm != utama) alarm,
+    ];
+    return Stack(
+      children: [
+        DaftarMemudar(
+          tertutup: Jarak.tinggiTombol,
+          child: ListView(
+            padding: const EdgeInsets.only(
+              top: Jarak.raksasa,
+              bottom: _ruangTombol + Jarak.sedang,
             ),
-            if (siap.syaratKurang.isNotEmpty) ...[
-              const Padding(
-                padding: EdgeInsets.all(Jarak.kecil),
-                child: Text(Teks.peringatanKesiapan, style: Huruf.judul),
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Jarak.tepi),
+                child: berikutnya == null || utama == null
+                    ? const Text(Teks.tanpaAlarm, style: Huruf.pernyataan)
+                    : AlarmBerikutnya(
+                        alarm: utama,
+                        waktuBunyi: berikutnya.waktuBunyi,
+                        namaNada: siap.nadaUntuk(utama.idNada).nama,
+                        saatDiketuk: () => saatDiketuk(utama),
+                        saatDimatikan: () => saatDiaktifkan(utama, false),
+                      ),
               ),
-              for (final syarat in siap.syaratKurang)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: Jarak.kecil),
-                  child: BarisInformasi(
-                    ikon: Icons.warning_amber_rounded,
-                    judul: Teks.namaSyarat(syarat.jenis),
-                    keterangan: Teks.ketukUntukMembuka,
-                    ikonAkhir: Icons.chevron_right,
-                    saatDiketuk: () => bukaPengaturan(syarat.jenis),
+              const SizedBox(height: Jarak.raksasa),
+              if (siap.syaratKurang.isNotEmpty)
+                _bagian(
+                  Teks.peringatanKesiapan,
+                  Kaca(
+                    child: Column(
+                      children: [
+                        for (final (urutan, syarat)
+                            in siap.syaratKurang.indexed) ...[
+                          if (urutan > 0) const GarisPemisah(),
+                          BarisInformasi(
+                            judul: Teks.namaSyarat(syarat.jenis),
+                            akhir: const Icon(
+                              Icons.arrow_outward_rounded,
+                              color: Warna.aksen,
+                            ),
+                            saatDiketuk: () => bukaPengaturan(syarat.jenis),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
-              const SizedBox(height: Jarak.sedang),
-            ],
-            if (siap.daftarAlarm.isEmpty) const _Kosong(),
-            for (final alarm in siap.daftarAlarm)
-              Padding(
-                key: ValueKey(alarm.id),
-                padding: const EdgeInsets.only(bottom: Jarak.sedang),
-                child: KartuAlarm(
-                  alarm: alarm,
-                  namaNada: siap.nadaUntuk(alarm.idNada).nama,
-                  saatDiketuk: () => saatDiketuk(alarm),
-                  saatDiaktifkan: (aktif) => saatDiaktifkan(alarm, aktif),
+              if (lainnya.isNotEmpty)
+                _bagian(
+                  Teks.alarmLain,
+                  Column(
+                    spacing: Jarak.sedang * 0.75,
+                    children: [
+                      for (final alarm in lainnya)
+                        KartuAlarm(
+                          key: ValueKey(alarm.id),
+                          alarm: alarm,
+                          saatDiketuk: () => saatDiketuk(alarm),
+                          saatDiaktifkan: (aktif) =>
+                              saatDiaktifkan(alarm, aktif),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
-      ),
-      Padding(
-        padding: const EdgeInsets.all(Jarak.sedang),
-        child: TombolUtama(
-          teks: Teks.tambahAlarm,
-          ikon: Icons.add,
-          saatDitekan: () => saatDiketuk(null),
+        Positioned(
+          left: Jarak.tepi,
+          right: Jarak.tepi,
+          bottom: Jarak.sedang,
+          child: TombolUtama(
+            teks: Teks.tambahAlarm,
+            saatDitekan: () => saatDiketuk(null),
+          ),
         ),
-      ),
-    ],
-  );
-}
+      ],
+    );
+  }
 
-class _Kosong extends StatelessWidget {
-  const _Kosong();
-
-  @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.symmetric(
-      horizontal: Jarak.besar,
-      vertical: Jarak.raksasa * 2,
+  Widget _bagian(String judul, Widget isi) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      Jarak.sedang,
+      0,
+      Jarak.sedang,
+      Jarak.besar,
     ),
     child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: Jarak.sedang * 0.75,
       children: [
-        Icon(
-          Icons.bedtime_outlined,
-          color: Warna.aksen,
-          size: Jarak.raksasa * 2,
+        Padding(
+          padding: const EdgeInsets.only(left: Jarak.kecil),
+          child: Text(judul, style: Huruf.keterangan),
         ),
-        SizedBox(height: Jarak.besar),
-        Text(Teks.belumAdaAlarm, style: Huruf.judul),
-        SizedBox(height: Jarak.kecil),
-        Text(
-          Teks.ajakanTambah,
-          textAlign: TextAlign.center,
-          style: Huruf.keterangan,
-        ),
+        isi,
       ],
     ),
   );
@@ -181,18 +228,12 @@ class _Gagal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(Jarak.besar),
+    padding: const EdgeInsets.all(Jarak.tepi),
     child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Icon(
-          Icons.error_outline,
-          color: Warna.aksen,
-          size: Jarak.raksasa,
-        ),
-        const SizedBox(height: Jarak.sedang),
-        Text(pesan, textAlign: TextAlign.center, style: Huruf.isi),
-        const SizedBox(height: Jarak.besar),
+        const SizedBox(height: Jarak.raksasa),
+        Expanded(child: Text(pesan, style: Huruf.judul)),
         TombolUtama(teks: Teks.cobaLagi, saatDitekan: cobaLagi),
       ],
     ),

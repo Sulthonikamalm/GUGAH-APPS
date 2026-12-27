@@ -1,5 +1,9 @@
-import 'package:flutter/material.dart';
+import 'dart:ui';
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'bersama/kaca/langit.dart';
 import 'bersama/teks.dart';
 import 'bersama/tema.dart';
 import 'fitur/alarm/kendali_alarm.dart';
@@ -9,9 +13,10 @@ import 'fitur/berdering/layar_berdering.dart';
 import 'jembatan/jembatan.dart';
 
 class AplikasiGugah extends StatefulWidget {
-  const AplikasiGugah({required this.jembatan, super.key});
+  const AplikasiGugah({required this.jembatan, this.programKaca, super.key});
 
   final Jembatan jembatan;
+  final FragmentProgram? programKaca;
 
   @override
   State<AplikasiGugah> createState() => _AplikasiGugahState();
@@ -64,6 +69,14 @@ class _AplikasiGugahState extends State<AplikasiGugah> {
     title: Teks.namaAplikasi,
     navigatorKey: _kunciNavigator,
     theme: temaGugah(),
+    // Satu langit di belakang Navigator, jadi tidak berganti saat berpindah layar.
+    builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarContrastEnforced: false,
+      ),
+      child: LatarLangit(program: widget.programKaca, child: child!),
+    ),
     home: LayarDaftarAlarm(kendali: _kendaliAlarm),
   );
 }
