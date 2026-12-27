@@ -1,5 +1,4 @@
-import 'package:flutter/foundation.dart';
-
+import '../../bersama/kendali.dart';
 import '../../jembatan/jembatan.dart';
 import '../../jembatan/model.dart';
 
@@ -37,12 +36,11 @@ class AlarmSiap extends KeadaanAlarm {
 }
 
 /// Memegang daftar alarm, nada, dan syarat yang ditampilkan layar alarm.
-class KendaliAlarm extends ChangeNotifier {
+class KendaliAlarm extends Kendali {
   KendaliAlarm(this._jembatan);
 
   final Jembatan _jembatan;
   KeadaanAlarm _keadaan = const AlarmMemuat();
-  bool _dibuang = false;
 
   KeadaanAlarm get keadaan => _keadaan;
 
@@ -114,14 +112,7 @@ class KendaliAlarm extends ChangeNotifier {
   }
 
   void _ubah(KeadaanAlarm keadaan) {
-    if (_dibuang) return;
     _keadaan = keadaan;
     notifyListeners();
-  }
-
-  @override
-  void dispose() {
-    _dibuang = true;
-    super.dispose();
   }
 }

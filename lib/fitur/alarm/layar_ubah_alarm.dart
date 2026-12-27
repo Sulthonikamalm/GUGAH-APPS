@@ -57,7 +57,8 @@ class _LayarUbahAlarmState extends State<LayarUbahAlarm> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _aturLangit();
+    // Dipanggil lagi saat layar ini kembali terlihat, misalnya setelah alarm selesai berdering.
+    if (ModalRoute.isCurrentOf(context) ?? true) _aturLangit();
   }
 
   @override
@@ -224,7 +225,7 @@ class _LayarUbahAlarmState extends State<LayarUbahAlarm> {
                   akhir: Text(switch (widget.kendali.keadaan) {
                     final AlarmSiap siap => siap.nadaUntuk(_alarm.idNada).nama,
                     _ => '',
-                  }, style: Huruf.judul.copyWith(color: Warna.aksen)),
+                  }, style: Huruf.nilai),
                   saatDiketuk: _pilihNada,
                 ),
               ),
@@ -233,7 +234,7 @@ class _LayarUbahAlarmState extends State<LayarUbahAlarm> {
                 judul: Teks.getaran,
                 akhir: Text(
                   Teks.namaKerapatan(_alarm.pengaturanGetar.kerapatan),
-                  style: Huruf.judul.copyWith(color: Warna.aksen),
+                  style: Huruf.nilai,
                 ),
                 saatDiketuk: _aturGetaran,
               ),

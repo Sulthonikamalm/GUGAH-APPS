@@ -33,9 +33,20 @@ class LayarPilihNada extends StatefulWidget {
 class _LayarPilihNadaState extends State<LayarPilihNada> {
   late String _idTerpilih = widget.idAwal;
   String? _idBerbunyi;
+  late final AppLifecycleListener _siklus;
+
+  @override
+  void initState() {
+    super.initState();
+    // Kotlin menghentikan suara saat aplikasi ditinggal, jadi gelombangnya harus ikut.
+    _siklus = AppLifecycleListener(
+      onHide: () => setState(() => _idBerbunyi = null),
+    );
+  }
 
   @override
   void dispose() {
+    _siklus.dispose();
     widget.kendali.berhentiMendengarkan();
     super.dispose();
   }
@@ -46,25 +57,21 @@ class _LayarPilihNadaState extends State<LayarPilihNada> {
       _idTerpilih = nada.id;
       _idBerbunyi = berhenti ? null : nada.id;
     });
-    _kabarkan(
-      berhenti
-          ? await widget.kendali.berhentiMendengarkan()
-          : await widget.kendali.dengarkan(nada.id, widget.getar),
-    );
+    final kesalahan = berhenti
+        ? await widget.kendali.berhentiMendengarkan()
+        : await widget.kendali.dengarkan(nada.id, widget.getar);
+    if (kesalahan == null || !mounted) return;
+    if (_idBerbunyi == nada.id) setState(() => _idBerbunyi = null);
+    kabarkan(context, Teks.kesalahan(kesalahan));
   }
 
   Future<void> _ambilDariHp() async {
     setState(() => _idBerbunyi = null);
     await widget.kendali.berhentiMendengarkan();
     final (nada, kesalahan) = await widget.kendali.pilihNada();
-    _kabarkan(kesalahan);
-    if (nada != null && mounted) await _ketuk(nada);
-  }
-
-  void _kabarkan(KodeKesalahan? kesalahan) {
-    if (kesalahan != null && mounted) {
-      kabarkan(context, Teks.kesalahan(kesalahan));
-    }
+    if (!mounted) return;
+    if (kesalahan != null) kabarkan(context, Teks.kesalahan(kesalahan));
+    if (nada != null) await _ketuk(nada);
   }
 
   @override

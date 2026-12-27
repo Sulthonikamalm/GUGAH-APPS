@@ -24,11 +24,13 @@ class LayarBerdering extends StatefulWidget {
 class _LayarBerderingState extends State<LayarBerdering> {
   /// Kemajuan tombol yang sedang ditahan, 0 bila tidak ada.
   final _ditahan = ValueNotifier<double>(0);
+  Tahap? _tahapTampil;
 
   @override
   void initState() {
     super.initState();
-    widget.kendali.addListener(_aturLangit);
+    _tahapTampil = widget.kendali.keadaan?.tahap;
+    widget.kendali.addListener(_ikutiTahap);
   }
 
   @override
@@ -39,10 +41,23 @@ class _LayarBerderingState extends State<LayarBerdering> {
 
   @override
   void dispose() {
-    widget.kendali.removeListener(_aturLangit);
+    widget.kendali.removeListener(_ikutiTahap);
     _ditahan.dispose();
     super.dispose();
   }
+
+  void _ikutiTahap() {
+    final tahap = widget.kendali.keadaan?.tahap;
+    // Tombol yang hilang selagi ditahan tidak sempat mengabarkan bahwa ia dilepas.
+    if (tahap != _tahapTampil) _ditahan.value = 0;
+    _tahapTampil = tahap;
+    _aturLangit();
+  }
+
+  /// Tombol tahap lama masih berdetak sekali lagi sebelum hilang, dan detak itu diabaikan.
+  ValueChanged<double> _catatTahan(Tahap tahap) => (kemajuan) {
+    if (tahap == _tahapTampil) _ditahan.value = kemajuan;
+  };
 
   void _aturLangit() {
     final keadaan = widget.kendali.keadaan;
@@ -126,7 +141,7 @@ class _LayarBerderingState extends State<LayarBerdering> {
   Widget _tahap(KeadaanDering keadaan) => switch (keadaan.tahap) {
     Tahap.goyang => _AngkaBesar(
       angka: '${keadaan.hitungan}',
-      perintah: Teks.goyangkanHp,
+      perintah: Teks.goyangkan,
       keterangan: Teks.dariGoyangan(keadaan.target),
     ),
     Tahap.langkah => _AngkaBesar(
@@ -137,7 +152,7 @@ class _LayarBerderingState extends State<LayarBerdering> {
     Tahap.jedaCek => _mundur(
       Teks.tetapBangun,
       Teks.menujuCekUlang,
-      (sisa) => Teks.waktu(sisa ~/ 60, sisa % 60),
+      Teks.menitDetik,
     ),
     _ => _mundur(Teks.masihBangun, Teks.sebelumBerbunyi, (sisa) => '$sisa'),
   };
@@ -164,14 +179,14 @@ class _LayarBerderingState extends State<LayarBerdering> {
       teks: Teks.sudahBangun,
       lama: KendaliBerdering.lamaMenjawab,
       saatPenuh: widget.kendali.jawabCekUlang,
-      saatMaju: (kemajuan) => _ditahan.value = kemajuan,
+      saatMaju: _catatTahan(tahap),
     ),
     _ => TombolTahan(
       key: const ValueKey(Teks.jalanDarurat),
       teks: Teks.jalanDarurat,
       lama: KendaliBerdering.lamaJalanDarurat,
       saatPenuh: widget.kendali.pakaiJalanDarurat,
-      saatMaju: (kemajuan) => _ditahan.value = kemajuan,
+      saatMaju: _catatTahan(tahap),
     ),
   };
 }

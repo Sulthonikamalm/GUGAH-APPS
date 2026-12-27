@@ -75,8 +75,8 @@ class _LayarDaftarAlarmState extends State<LayarDaftarAlarm> {
     if (mounted) _aturLangit();
   }
 
-  Future<void> _ubahAktif(Alarm alarm, bool aktif) async {
-    final kesalahan = await widget.kendali.simpan(alarm.salin(aktif: aktif));
+  Future<void> _kabarkanBilaGagal(Future<KodeKesalahan?> tugas) async {
+    final kesalahan = await tugas;
     if (kesalahan != null && mounted) {
       kabarkan(context, Teks.kesalahan(kesalahan));
     }
@@ -96,8 +96,11 @@ class _LayarDaftarAlarmState extends State<LayarDaftarAlarm> {
           final AlarmSiap siap => _Isi(
             siap: siap,
             saatDiketuk: _bukaUbah,
-            saatDiaktifkan: _ubahAktif,
-            bukaPengaturan: widget.kendali.bukaPengaturan,
+            saatDiaktifkan: (alarm, aktif) => _kabarkanBilaGagal(
+              widget.kendali.simpan(alarm.salin(aktif: aktif)),
+            ),
+            bukaPengaturan: (jenis) =>
+                _kabarkanBilaGagal(widget.kendali.bukaPengaturan(jenis)),
           ),
         },
       ),

@@ -1,12 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-
+import '../../bersama/kendali.dart';
 import '../../jembatan/jembatan.dart';
 import '../../jembatan/model.dart';
 
 /// Meneruskan keadaan dering dari Kotlin. Tidak pernah memutuskan perpindahan tahap.
-class KendaliBerdering extends ChangeNotifier {
+class KendaliBerdering extends Kendali {
   KendaliBerdering(this._jembatan);
 
   static const lamaJalanDarurat = Duration(seconds: 60);
