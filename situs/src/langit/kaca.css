@@ -1,0 +1,41 @@
+.kaca {
+  position: relative;
+  isolation: isolate;
+  box-shadow: 0 16px 36px -10px var(--bayangan);
+}
+
+.kaca__lapis {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.langit-halaman {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(var(--latar), color-mix(in oklab, var(--latar), var(--aksen) 18%));
+}
+
+/* Langit yang sama di depan isi halaman, supaya isinya larut sebelum menyentuh kepala. */
+.langit-halaman--depan {
+  z-index: 15;
+  pointer-events: none;
+  mask-image: linear-gradient(#000 44px, transparent 88px);
+}
+
+/* Warna polos saat WebGL tidak tersedia. Tertutup lukisan bila tersedia. */
+.kaca__lapis--biasa { background: color-mix(in oklab, var(--latar), transparent 60%); }
+.kaca__lapis--tahan { background: color-mix(in oklab, var(--latar), transparent 30%); }
+.kaca__lapis--pekat { background: var(--latar); }
+.kaca__lapis--aksen { background: var(--teks); }
+
+.kaca__lapis[data-dilukis] {
+  border-radius: 0;
+  background: none;
+}
