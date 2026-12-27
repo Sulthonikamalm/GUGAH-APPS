@@ -1,0 +1,84 @@
+.kepala {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px max(var(--tepi), calc((100% - var(--lebar-isi)) / 2));
+  pointer-events: none;
+}
+
+.kepala > * {
+  pointer-events: auto;
+}
+
+.kepala__merek {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.kepala__merek img {
+  border-radius: 13px;
+}
+
+.kepala__kanan {
+  display: flex;
+  align-items: center;
+  padding: 6px;
+}
+
+.kepala__unduh {
+  padding: 9px 20px 9px 14px;
+  border-radius: 22px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Pengalih tema: matahari yang terbit atau terbenam di balik garis ufuk. */
+.ufuk {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 44px;
+  border-radius: 22px;
+}
+
+.ufuk__langit {
+  position: relative;
+  width: 28px;
+  height: 17px;
+  overflow: hidden;
+  border-bottom: 2px solid var(--teks);
+}
+
+.ufuk__matahari {
+  position: absolute;
+  left: 6px;
+  bottom: -8px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--teks);
+  border-radius: 50%;
+  translate: 0 1px;
+  transition:
+    translate 0.9s var(--memantul),
+    background-color 0.9s;
+}
+
+[data-tema='siang'] .ufuk__matahari {
+  background: var(--cairan-bawah);
+  translate: 0 -7px;
+}
+
+.ufuk:hover .ufuk__matahari {
+  translate: 0 -3px;
+}
