@@ -116,10 +116,8 @@ class _PengubahTambahanState extends State<_PengubahTambahan> {
           saatDitekan: () => Navigator.of(context).pop(),
         ),
         const SizedBox(height: Jarak.sedang),
-        TombolUtama(
+        TombolUtama.redup(
           teks: Teks.hapus,
-          isi: Warna.isiKacaTahan,
-          warnaTeks: Warna.teks,
           saatDitekan: () {
             widget.saatDihapus();
             Navigator.of(context).pop();

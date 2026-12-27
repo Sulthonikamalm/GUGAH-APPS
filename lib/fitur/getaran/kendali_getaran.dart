@@ -1,7 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
-
+import '../../bersama/kendali.dart';
 import '../../jembatan/jembatan.dart';
 import '../../jembatan/model.dart';
 
@@ -32,7 +31,7 @@ class GetaranSiap extends KeadaanGetaran {
 }
 
 /// Memegang pengaturan getar yang sedang dicoba untuk satu nada.
-class KendaliGetaran extends ChangeNotifier {
+class KendaliGetaran extends Kendali {
   KendaliGetaran(this._jembatan, this.nada, this._pengaturan);
 
   final Jembatan _jembatan;
@@ -40,7 +39,6 @@ class KendaliGetaran extends ChangeNotifier {
   PengaturanGetar _pengaturan;
   KeadaanGetaran _keadaan = const GetaranMemuat();
   bool _berbunyi = false;
-  bool _dibuang = false;
   int _permintaan = 0;
 
   PengaturanGetar get pengaturan => _pengaturan;
@@ -62,22 +60,32 @@ class KendaliGetaran extends ChangeNotifier {
     } on KesalahanJembatan catch (salah) {
       hasil = GetaranGagal(salah.kode);
     }
-    if (_dibuang || permintaan != _permintaan) return;
+    if (permintaan != _permintaan) return;
     _keadaan = hasil;
     notifyListeners();
   }
 
   Future<void> cobaAtauBerhenti() async {
-    _berbunyi = !_berbunyi;
+    if (_berbunyi) return berhenti();
+    _berbunyi = true;
     notifyListeners();
-    await (_berbunyi ? _putar() : _jembatan.hentikanPratinjau());
+    await _putar();
   }
 
-  Future<void> _putar() async {
+  Future<void> berhenti() async {
+    if (!_berbunyi) return;
+    _berbunyi = false;
+    notifyListeners();
+    await _perintahkan(_jembatan.hentikanPratinjau);
+  }
+
+  Future<void> _putar() =>
+      _perintahkan(() => _jembatan.mulaiPratinjau(nada.id, _pengaturan));
+
+  Future<void> _perintahkan(Future<void> Function() perintah) async {
     try {
-      await _jembatan.mulaiPratinjau(nada.id, _pengaturan);
+      await perintah();
     } on KesalahanJembatan catch (salah) {
-      if (_dibuang) return;
       _berbunyi = false;
       _keadaan = GetaranGagal(salah.kode);
       notifyListeners();
@@ -86,8 +94,7 @@ class KendaliGetaran extends ChangeNotifier {
 
   @override
   void dispose() {
-    _dibuang = true;
-    if (_berbunyi) _jembatan.hentikanPratinjau();
+    berhenti();
     super.dispose();
   }
 }

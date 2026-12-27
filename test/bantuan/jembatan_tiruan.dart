@@ -2,12 +2,28 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gugah/jembatan/model.dart';
 
 /// Contoh kontrak yang dibaca uji Dart dan uji Kotlin.
 final contohData =
     jsonDecode(File('uji/contoh_data.json').readAsStringSync()) as Json;
+
+/// Meniru pemilik yang pindah ke aplikasi lain lalu kembali.
+Future<void> tinggalkanSebentar(WidgetTester penguji) async {
+  for (final keadaan in const [
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ]) {
+    penguji.binding.handleAppLifecycleStateChanged(keadaan);
+  }
+  await penguji.pumpAndSettle();
+}
 
 /// Pengganti sisi Kotlin. Mencatat setiap panggilan dan menjawab dari [jawaban].
 class JembatanTiruan {

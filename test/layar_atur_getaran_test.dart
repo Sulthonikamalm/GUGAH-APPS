@@ -94,4 +94,15 @@ void main() {
     await penguji.pumpAndSettle();
     expect(tiruan.panggilanMasuk.last.method, 'hentikanPratinjau');
   });
+
+  testWidgets('meninggalkan aplikasi mengembalikan tombol coba', (
+    penguji,
+  ) async {
+    await buka(penguji);
+    await penguji.tap(find.bySemanticsLabel(Teks.coba));
+    await penguji.pump(const Duration(milliseconds: 500));
+    await tinggalkanSebentar(penguji);
+    expect(find.bySemanticsLabel(Teks.coba), findsOne);
+    expect(tiruan.dipanggil('hentikanPratinjau'), isTrue);
+  });
 }

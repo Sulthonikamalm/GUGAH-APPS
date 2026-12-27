@@ -84,18 +84,26 @@ class _GarisWaktuGetarState extends State<GarisWaktuGetar>
         batas.maxWidth,
         widget.putaranMs / Duration.millisecondsPerSecond * _lebarPerDetik,
       );
-      return SingleChildScrollView(
-        controller: _penggulir,
-        scrollDirection: Axis.horizontal,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapUp: (sentuhan) => widget.saatDiketuk(
-            (sentuhan.localPosition.dx / lebar * widget.putaranMs).round(),
-          ),
-          child: RepaintBoundary(
+      // Selama dicoba, hanya penandanya yang dilukis ulang. Polanya tersimpan di lapisan sendiri.
+      return RepaintBoundary(
+        child: SingleChildScrollView(
+          controller: _penggulir,
+          scrollDirection: Axis.horizontal,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: (sentuhan) => widget.saatDiketuk(
+              (sentuhan.localPosition.dx / lebar * widget.putaranMs).round(),
+            ),
             child: CustomPaint(
-              size: Size(lebar, _tinggi),
-              painter: _PelukisGarisWaktu(widget, _posisiMs),
+              foregroundPainter: widget.berbunyi
+                  ? _PelukisPenanda(widget, _posisiMs)
+                  : null,
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  size: Size(lebar, _tinggi),
+                  painter: _PelukisPola(widget),
+                ),
+              ),
             ),
           ),
         ),
@@ -104,83 +112,111 @@ class _GarisWaktuGetarState extends State<GarisWaktuGetar>
   );
 }
 
-class _PelukisGarisWaktu extends CustomPainter {
-  _PelukisGarisWaktu(this._isi, this._posisiMs) : super(repaint: _posisiMs);
+/// Letak bersama milik pelukis pola dan pelukis penanda.
+abstract class _PelukisGaris extends CustomPainter {
+  const _PelukisGaris(this.isi, {super.repaint});
 
-  static const _ruangAtas = 18.0;
-  static const _ruangBawah = 24.0;
+  static const ruangAtas = 18.0;
+  static const ruangBawah = 24.0;
   static const _lebarMinimal = 3.0;
 
-  final GarisWaktuGetar _isi;
-  final ValueNotifier<double> _posisiMs;
+  final GarisWaktuGetar isi;
+
+  void lukisHentakan(Canvas kanvas, Size ukuran, Hentakan satu, Paint cat) {
+    final perMs = ukuran.width / isi.putaranMs;
+    final tinggiPenuh = ukuran.height - ruangAtas - ruangBawah;
+    final lebar = max(_lebarMinimal, satu.durasiMs * perMs - 1.5);
+    final tinggi = tinggiPenuh * satu.kekuatan / 255;
+    kanvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(
+          satu.mulaiMs * perMs,
+          ruangAtas + (tinggiPenuh - tinggi) / 2,
+          lebar,
+          tinggi,
+        ),
+        Radius.circular(min(lebar / 2, 9)),
+      ),
+      cat,
+    );
+  }
+}
+
+class _PelukisPola extends _PelukisGaris {
+  const _PelukisPola(super.isi);
 
   @override
   void paint(Canvas kanvas, Size ukuran) {
-    final perMs = ukuran.width / _isi.putaranMs;
-    final tinggiPenuh = ukuran.height - _ruangAtas - _ruangBawah;
-    final tengah = _ruangAtas + tinggiPenuh / 2;
-    final terlihat = kanvas.getLocalClipBounds();
-    final biasa = Paint()
+    final perMs = ukuran.width / isi.putaranMs;
+    final cairan = Paint()
       ..shader = Warna.cairanAksen.createShader(
-        Rect.fromLTWH(0, _ruangAtas, ukuran.width, tinggiPenuh),
-      );
-    final menyala = Paint()..color = Warna.teks;
-
-    for (final satu in _isi.hentakan) {
-      final kiri = satu.mulaiMs * perMs;
-      final lebar = max(_lebarMinimal, satu.durasiMs * perMs - 1.5);
-      if (kiri + lebar < terlihat.left || kiri > terlihat.right) continue;
-      final tinggi = tinggiPenuh * satu.kekuatan / 255;
-      final dilewati =
-          _isi.berbunyi &&
-          _posisiMs.value >= satu.mulaiMs &&
-          _posisiMs.value < satu.mulaiMs + satu.durasiMs;
-      kanvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(kiri, tengah - tinggi / 2, lebar, tinggi),
-          Radius.circular(min(lebar / 2, 9)),
+        Rect.fromLTRB(
+          0,
+          _PelukisGaris.ruangAtas,
+          ukuran.width,
+          ukuran.height - _PelukisGaris.ruangBawah,
         ),
-        dilewati ? menyala : biasa,
       );
+    for (final satu in isi.hentakan) {
+      lukisHentakan(kanvas, ukuran, satu, cairan);
     }
-    for (final satu in _isi.tambahan) {
+    final titik = Paint()..color = Warna.teks;
+    for (final satu in isi.tambahan) {
       kanvas.drawCircle(
-        Offset(satu.mulaiMs * perMs + 4, _ruangAtas / 2),
+        Offset(satu.mulaiMs * perMs + 4, _PelukisGaris.ruangAtas / 2),
         4,
-        menyala,
+        titik,
       );
     }
-    _lukisDetik(kanvas, ukuran, terlihat);
-    if (_isi.berbunyi) {
-      final x = _posisiMs.value * perMs;
-      kanvas.drawLine(
-        Offset(x, _ruangAtas - 6),
-        Offset(x, ukuran.height - _ruangBawah + 6),
-        Paint()
-          ..color = Warna.teks
-          ..strokeWidth = 2
-          ..strokeCap = StrokeCap.round,
-      );
-    }
+    _lukisDetik(kanvas, ukuran, perMs * Duration.millisecondsPerSecond);
   }
 
-  void _lukisDetik(Canvas kanvas, Size ukuran, Rect terlihat) {
+  void _lukisDetik(Canvas kanvas, Size ukuran, double perDetik) {
     const selang = 2;
-    final perDetik =
-        ukuran.width * Duration.millisecondsPerSecond / _isi.putaranMs;
     for (var detik = 0; detik * perDetik < ukuran.width; detik += selang) {
-      final x = detik * perDetik;
-      if (x < terlihat.left - perDetik || x > terlihat.right) continue;
       final angka = TextPainter(
         text: TextSpan(text: '$detik', style: Huruf.keterangan),
         textDirection: TextDirection.ltr,
       )..layout();
       angka
-        ..paint(kanvas, Offset(x, ukuran.height - angka.height))
+        ..paint(kanvas, Offset(detik * perDetik, ukuran.height - angka.height))
         ..dispose();
     }
   }
 
   @override
-  bool shouldRepaint(_PelukisGarisWaktu lama) => _isi != lama._isi;
+  bool shouldRepaint(_PelukisPola lama) =>
+      isi.hentakan != lama.isi.hentakan ||
+      isi.tambahan != lama.isi.tambahan ||
+      isi.putaranMs != lama.isi.putaranMs;
+}
+
+/// Garis posisi suara, dan hentakan yang sedang terasa.
+class _PelukisPenanda extends _PelukisGaris {
+  const _PelukisPenanda(super.isi, this._posisiMs) : super(repaint: _posisiMs);
+
+  final ValueNotifier<double> _posisiMs;
+
+  @override
+  void paint(Canvas kanvas, Size ukuran) {
+    final cat = Paint()
+      ..color = Warna.teks
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    final posisi = _posisiMs.value;
+    for (final satu in isi.hentakan) {
+      if (posisi >= satu.mulaiMs && posisi < satu.mulaiMs + satu.durasiMs) {
+        lukisHentakan(kanvas, ukuran, satu, cat);
+      }
+    }
+    final x = posisi * ukuran.width / isi.putaranMs;
+    kanvas.drawLine(
+      Offset(x, _PelukisGaris.ruangAtas - 6),
+      Offset(x, ukuran.height - _PelukisGaris.ruangBawah + 6),
+      cat,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PelukisPenanda lama) => isi != lama.isi;
 }

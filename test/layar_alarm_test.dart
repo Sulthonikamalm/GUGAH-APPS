@@ -3,11 +3,13 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gugah/aplikasi.dart';
+import 'package:gugah/bersama/kaca/langit.dart';
 import 'package:gugah/bersama/komponen/angka_cair.dart';
 import 'package:gugah/bersama/komponen/pengatur_tingkat.dart';
 import 'package:gugah/bersama/komponen/sakelar_cair.dart';
 import 'package:gugah/bersama/teks.dart';
 import 'package:gugah/fitur/alarm/alarm_berikutnya.dart';
+import 'package:gugah/fitur/alarm/gelombang_bunyi.dart';
 import 'package:gugah/jembatan/jembatan.dart';
 import 'package:gugah/jembatan/model.dart';
 
@@ -195,5 +197,53 @@ void main() {
     await penguji.tap(find.text(Teks.nada));
     await penguji.pumpAndSettle();
     expect(penguji.takeException(), isNull);
+  });
+
+  testWidgets('pesan baru langsung menggantikan pesan lama', (penguji) async {
+    await buka(penguji, jawaban: {'simpanAlarm': KodeKesalahan.sesiAktif});
+    await penguji.tap(find.byType(SakelarCair).last);
+    await penguji.pumpAndSettle();
+    tiruan.jawaban['simpanAlarm'] = KodeKesalahan.ruangPenuh;
+    await penguji.tap(find.byType(SakelarCair).last);
+    await penguji.pumpAndSettle();
+    expect(find.text(Teks.kesalahan(KodeKesalahan.sesiAktif)), findsNothing);
+    expect(find.text(Teks.kesalahan(KodeKesalahan.ruangPenuh)), findsOne);
+  });
+
+  testWidgets('gelombang bunyi berhenti saat nada ditolak atau ditinggal', (
+    penguji,
+  ) async {
+    await buka(penguji);
+    await penguji.tap(angka('05.00'));
+    await penguji.pumpAndSettle();
+    await penguji.tap(find.text(Teks.nada));
+    await penguji.pumpAndSettle();
+
+    await penguji.tap(find.byKey(const ValueKey('n1')));
+    await penguji.pump(const Duration(milliseconds: 100));
+    expect(find.byType(GelombangBunyi), findsOne);
+    await tinggalkanSebentar(penguji);
+    expect(find.byType(GelombangBunyi), findsNothing);
+
+    tiruan.jawaban['mulaiPratinjau'] = KodeKesalahan.nadaTidakAda;
+    await penguji.tap(find.byKey(const ValueKey('n1')));
+    await penguji.pumpAndSettle();
+    expect(find.byType(GelombangBunyi), findsNothing);
+    expect(find.text(Teks.kesalahan(KodeKesalahan.nadaTidakAda)), findsOne);
+  });
+
+  testWidgets('langit kembali ke jam alarm setelah selesai berdering', (
+    penguji,
+  ) async {
+    await buka(penguji);
+    await penguji.tap(angka('05.00'));
+    await penguji.pumpAndSettle();
+    tiruan.siarkanDering('JEDA_CEK', sisaDetik: 300);
+    await penguji.pump();
+    await penguji.pump(const Duration(seconds: 2));
+    tiruan.siarkanDering(null);
+    await penguji.pumpAndSettle();
+    final langit = penguji.widget<Langit>(find.byType(Langit));
+    expect(langit.tinggiFajar.value, closeTo(fajarPadaJam(5, 0), 0.001));
   });
 }

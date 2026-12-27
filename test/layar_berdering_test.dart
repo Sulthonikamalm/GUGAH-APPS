@@ -53,7 +53,7 @@ void main() {
       catatan: 'Ujian jam 8!',
     );
     await tunggu(penguji);
-    expect(find.text(Teks.goyangkanHp), findsOne);
+    expect(find.text(Teks.goyangkan), findsOne);
     expect(angka('7'), findsOne);
     expect(find.text('Ujian jam 8!'), findsOne);
 
@@ -94,7 +94,7 @@ void main() {
     await tunggu(penguji);
     tiruan.siarkanDering(null);
     await tunggu(penguji);
-    expect(find.text(Teks.goyangkanHp), findsNothing);
+    expect(find.text(Teks.goyangkan), findsNothing);
     expect(find.text(Teks.alarmBaru), findsOne);
   });
 
@@ -104,7 +104,7 @@ void main() {
     await tunggu(penguji);
     await penguji.binding.handlePopRoute();
     await tunggu(penguji);
-    expect(find.text(Teks.goyangkanHp), findsOne);
+    expect(find.text(Teks.goyangkan), findsOne);
   });
 
   testWidgets('jalan darurat butuh 60 detik tanpa lepas', (penguji) async {
@@ -146,6 +146,36 @@ void main() {
     final jari = await tahan(penguji, const Duration(seconds: 61));
     await penguji.pump();
     expect(find.text(Teks.kesalahan(KodeKesalahan.tahapTidakSesuai)), findsOne);
+    await jari.up();
+  });
+
+  testWidgets('langkah terpenuhi selagi tombol darurat ditahan', (
+    penguji,
+  ) async {
+    await buka(penguji);
+    tiruan.siarkanDering('LANGKAH', hitungan: 29, target: 30);
+    await tunggu(penguji);
+    final jari = await tahan(penguji, const Duration(seconds: 20));
+    expect(find.text(Teks.detikLagi), findsOne);
+
+    tiruan.siarkanDering('JEDA_CEK', sisaDetik: 300);
+    await tunggu(penguji);
+    expect(find.text(Teks.detikLagi), findsNothing);
+    expect(find.text(Teks.tetapBangun), findsOne);
+    await jari.up();
+  });
+
+  testWidgets('waktu menjawab habis selagi tombol jawab ditahan', (
+    penguji,
+  ) async {
+    await buka(penguji);
+    tiruan.siarkanDering('CEK_ULANG', sisaDetik: 60);
+    await tunggu(penguji);
+    final jari = await tahan(penguji, const Duration(seconds: 2));
+
+    tiruan.siarkanDering('GOYANG', target: 20);
+    await tunggu(penguji);
+    expect(find.text(Teks.goyangkan), findsOne);
     await jari.up();
   });
 }

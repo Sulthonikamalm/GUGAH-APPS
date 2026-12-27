@@ -40,15 +40,19 @@ class _LayarAturGetaranState extends State<LayarAturGetaran> {
     widget.nada,
     widget.awal,
   );
+  late final AppLifecycleListener _siklus;
 
   @override
   void initState() {
     super.initState();
+    // Kotlin menghentikan suara saat aplikasi ditinggal, jadi tombolnya harus ikut.
+    _siklus = AppLifecycleListener(onHide: _kendali.berhenti);
     _kendali.susun();
   }
 
   @override
   void dispose() {
+    _siklus.dispose();
     _kendali.dispose();
     super.dispose();
   }
