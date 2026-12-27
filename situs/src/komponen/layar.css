@@ -15,7 +15,7 @@
   mask-image: linear-gradient(to top, transparent 64px, #000 120px);
 }
 
-.layar__tombol {
+.layar .layar__tombol {
   position: absolute;
   bottom: 32px;
   left: 24px;

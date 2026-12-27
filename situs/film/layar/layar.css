@@ -1,0 +1,28 @@
+/* Hanya layar HP yang dipotret, tanpa rangkanya. Rangkanya dibuat di Blender. */
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #04090b;
+}
+
+body .ponsel {
+  --skala-hp: 1;
+  --bingkai: 0px;
+  position: fixed;
+  inset: 0;
+  box-shadow: none;
+}
+
+body .ponsel__layar {
+  border-radius: 0;
+}
+
+body .ponsel__tombol,
+body .ponsel__kamera {
+  display: none;
+}
+
+.biasa[data-ditekan='true'] .biasa__tombol span + span {
+  background: #8f969b;
+  scale: 0.95;
+}
