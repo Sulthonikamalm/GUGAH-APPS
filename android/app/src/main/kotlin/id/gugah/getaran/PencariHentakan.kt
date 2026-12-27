@@ -109,7 +109,7 @@ class PencariHentakan(
         const val LANTAI = 0.10f
         const val BAGIAN_KERAS = 0.5f
         const val KENAIKAN = 1.10f
-        const val BATAS_TAHAN = 0.45f
+        const val BATAS_TAHAN = 0.55f
         const val SETENGAH_DETIK = 25
     }
 }

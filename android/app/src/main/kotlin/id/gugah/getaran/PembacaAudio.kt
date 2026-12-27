@@ -1,21 +1,20 @@
 package id.gugah.getaran
 
-import android.content.Context
+import android.content.res.AssetFileDescriptor
 import android.media.AudioFormat
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
-import android.net.Uri
 import java.io.IOException
 import java.nio.ByteBuffer
 
 /** Mendekode nada menjadi deret energi. Berat, jadi harus dipanggil di luar thread utama. */
-class PembacaAudio(private val konteks: Context) {
+object PembacaAudio {
     /** @throws IOException saat berkas tidak bisa dibaca atau didekode. */
-    fun bacaEnergi(sumber: Uri): FloatArray {
+    fun bacaEnergi(sumber: AssetFileDescriptor): FloatArray {
         val pengurai = MediaExtractor()
         try {
-            pengurai.setDataSource(konteks, sumber, null)
+            sumber.use(pengurai::setDataSource)
             val format = pilihJalurAudio(pengurai)
             val dekoder = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME)!!)
             try {
@@ -110,9 +109,7 @@ class PembacaAudio(private val konteks: Context) {
         }
     }
 
-    private companion object {
-        const val TUNGGU_US = 10_000L
-        const val BATAS_TANPA_HASIL = 500
-        const val PCM_PENUH = 32_768f
-    }
+    private const val TUNGGU_US = 10_000L
+    private const val BATAS_TANPA_HASIL = 500
+    private const val PCM_PENUH = 32_768f
 }

@@ -1,30 +1,70 @@
 package id.gugah.data
 
 import android.content.Context
+import android.content.res.AssetFileDescriptor
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import android.system.ErrnoException
 import android.system.OsConstants
 import id.gugah.R
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.IOException
+import java.time.Instant
+import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 
-/** Nada bawaan ditambah salinan lagu yang dipilih pemilik dari HP. */
+/** Nada bawaan dari aset, ditambah salinan lagu yang dipilih pemilik dari HP. */
 class KoleksiNada(private val konteks: Context, private val penyimpanan: PenyimpananGugah) {
-    fun semua(): List<Nada> =
-        BAWAAN.map { (id, nada) ->
-            Nada(id, konteks.getString(nada.nama), DURASI_BAWAAN_MS, bawaan = true)
-        } + penyimpanan.ambilSalinanNada()
+    /** Folder lagu boleh tidak ada, karena hanya disertakan di APK pribadi pemilik. */
+    private val jalurAset: Map<Nada, String> by lazy {
+        FOLDER_ASET.flatMap { folder ->
+            bacaDaftar(folder).map { it to "$folder/${it.id}.ogg" }
+        }.toMap()
+    }
 
-    fun ada(id: String) = id in BAWAAN || penyimpanan.berkasNada(id).exists()
+    fun semua(): List<Nada> {
+        val nyata = penyimpanan.ambilSalinanNada() + jalurAset.keys
+        val hariIni = tentukan(NadaBergilir.ID, System.currentTimeMillis())
+        val bergilir =
+            Nada(
+                id = NadaBergilir.ID,
+                nama = konteks.getString(R.string.nada_bergilir),
+                durasiMs = nyata.first { it.id == hariIni }.durasiMs,
+                bawaan = true,
+            )
+        return listOf(bergilir) + nyata
+    }
 
-    fun sumber(id: String): Uri {
-        val bawaan = BAWAAN[id] ?: return Uri.fromFile(penyimpanan.berkasNada(id))
-        return Uri.parse("android.resource://${konteks.packageName}/${bawaan.berkas}")
+    fun ada(id: String) =
+        id == NadaBergilir.ID || jalurAset.keys.any { it.id == id } || penyimpanan.berkasNada(id).exists()
+
+    /** Nada sebenarnya untuk waktu tertentu. Nada yang hilang diganti dengan yang selalu ada. */
+    fun tentukan(id: String?, waktu: Long): String =
+        when {
+            id == NadaBergilir.ID -> {
+                val hariKe = Instant.ofEpochMilli(waktu).atZone(ZoneId.systemDefault()).toLocalDate()
+                NadaBergilir.pilih(yangBergilir(), hariKe.toEpochDay())
+            }
+            id != null && ada(id) -> id
+            else -> ID_CADANGAN
+        }
+
+    fun yangBergilir(): List<String> =
+        (jalurAset.keys + penyimpanan.ambilSalinanNada()).map { it.id } - TERLALU_LEMBUT
+
+    /** @throws IOException saat berkas nada tidak bisa dibuka. */
+    fun buka(id: String): AssetFileDescriptor {
+        val jalur = jalurAset.entries.find { it.key.id == id }?.value
+        if (jalur != null) return konteks.assets.openFd(jalur)
+        val berkas =
+            ParcelFileDescriptor.open(penyimpanan.berkasNada(id), ParcelFileDescriptor.MODE_READ_ONLY)
+        return AssetFileDescriptor(berkas, 0, AssetFileDescriptor.UNKNOWN_LENGTH)
     }
 
     /** Menyalin lagu ke penyimpanan terlindung, supaya tetap ada saat berkas asli dihapus. */
@@ -44,6 +84,7 @@ class KoleksiNada(private val konteks: Context, private val penyimpanan: Penyimp
         }
 
     fun hapusYangTidakDipakai(idDipakai: Set<String>) {
+        if (NadaBergilir.ID in idDipakai) return // Semua lagu ikut giliran.
         val (dipakai, sisa) = penyimpanan.ambilSalinanNada().partition { it.id in idDipakai }
         if (sisa.isEmpty()) return
         penyimpanan.simpanSalinanNada(dipakai)
@@ -52,6 +93,14 @@ class KoleksiNada(private val konteks: Context, private val penyimpanan: Penyimp
             penyimpanan.berkasEnergi(it.id).delete()
         }
     }
+
+    private fun bacaDaftar(folder: String): List<Nada> =
+        try {
+            val isi = konteks.assets.open("$folder/daftar.json").bufferedReader().use { it.readText() }
+            PemetaJson.dariLarik(JSONArray(isi), PemetaJson::nada)
+        } catch (_: FileNotFoundException) {
+            emptyList()
+        }
 
     private fun salinIsi(asal: Uri, tujuan: File) {
         val masuk =
@@ -103,24 +152,13 @@ class KoleksiNada(private val konteks: Context, private val penyimpanan: Penyimp
         return nama?.substringBeforeLast('.') ?: konteks.getString(R.string.nada_tanpa_nama)
     }
 
-    private class NadaBawaan(val nama: Int, val berkas: Int)
-
     companion object {
         /** Selalu ada, jadi dipakai saat nada pilihan rusak atau hilang. */
         const val ID_CADANGAN = "gugah"
-        private const val DURASI_BAWAAN_MS = 8_000L
         private const val UKURAN_MAKSIMUM = 20L * 1024 * 1024
+        private val FOLDER_ASET = listOf("lagu", "nada")
 
-        private val BAWAAN =
-            linkedMapOf(
-                ID_CADANGAN to NadaBawaan(R.string.nada_gugah, R.raw.nada_gugah),
-                "sirene" to NadaBawaan(R.string.nada_sirene, R.raw.nada_sirene),
-                "genderang" to NadaBawaan(R.string.nada_genderang, R.raw.nada_genderang),
-                "klakson" to NadaBawaan(R.string.nada_klakson, R.raw.nada_klakson),
-                "arkade" to NadaBawaan(R.string.nada_arkade, R.raw.nada_arkade),
-                "lonceng" to NadaBawaan(R.string.nada_lonceng, R.raw.nada_lonceng),
-                "gamelan" to NadaBawaan(R.string.nada_gamelan, R.raw.nada_gamelan),
-                "fajar" to NadaBawaan(R.string.nada_fajar, R.raw.nada_fajar),
-            )
+        /** Dimulai pelan, jadi tidak ikut giliran membangunkan. */
+        private val TERLALU_LEMBUT = setOf("fajar")
     }
 }

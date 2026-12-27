@@ -7,6 +7,7 @@ data class Alarm(
     val menit: Int,
     val hari: List<Int>,
     val label: String,
+    val catatan: String,
     val aktif: Boolean,
     val idNada: String,
     val pengaturanGetar: PengaturanGetar,
@@ -20,6 +21,11 @@ data class Alarm(
     }
 
     val sekaliPakai get() = hari.isEmpty()
+
+    companion object {
+        const val TARGET_GOYANGAN = 20
+        const val TARGET_LANGKAH = 30
+    }
 }
 
 data class JadwalBerikutnya(val idAlarm: String, val waktuBunyi: Long)
@@ -45,19 +51,32 @@ data class Hentakan(val mulaiMs: Long, val durasiMs: Long, val kekuatan: Int)
 
 data class Nada(val id: String, val nama: String, val durasiMs: Long, val bawaan: Boolean)
 
-enum class Tahap { TERJADWAL, GOYANG, SELESAI }
+enum class Tahap { TERJADWAL, GOYANG, LANGKAH, JEDA_CEK, CEK_ULANG, SELESAI }
 
-/** `volumeSemula` disimpan agar volume HP tetap bisa dikembalikan setelah HP menyala ulang. */
+/**
+ * `tenggat` adalah akhir jeda atau batas menjawab cek ulang.
+ * `volumeSemula` disimpan agar volume HP tetap bisa dikembalikan setelah HP menyala ulang.
+ */
 data class SesiDering(
     val idAlarm: String,
     val tahap: Tahap,
+    val hitungan: Int,
     val mulaiSesi: Long,
     val mulaiPutaran: Long,
     val putaran: Int,
+    val tenggat: Long?,
     val volumeSemula: Int,
 )
 
-enum class HasilSesi { TIDAK_TERBANGUN, DARURAT }
+data class KeadaanDering(
+    val tahap: Tahap,
+    val hitungan: Int,
+    val target: Int,
+    val sisaDetik: Int?,
+    val catatan: String,
+)
+
+enum class HasilSesi { BANGUN, TIDAK_TERBANGUN, DARURAT }
 
 data class CatatanBangun(
     val idAlarm: String,
@@ -67,7 +86,7 @@ data class CatatanBangun(
     val hasil: HasilSesi,
 )
 
-enum class JenisSyarat { ALARM_TEPAT, NOTIFIKASI, LAYAR_PENUH, BATERAI, JANGAN_GANGGU }
+enum class JenisSyarat { ALARM_TEPAT, NOTIFIKASI, LAYAR_PENUH, SENSOR_LANGKAH, BATERAI, JANGAN_GANGGU }
 
 enum class StatusSyarat { TERPENUHI, BELUM }
 

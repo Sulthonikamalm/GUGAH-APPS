@@ -1,0 +1,50 @@
+[
+  {
+    "id": "gugah",
+    "nama": "Gugah",
+    "durasiMs": 8000,
+    "bawaan": true
+  },
+  {
+    "id": "sirene",
+    "nama": "Sirene",
+    "durasiMs": 8000,
+    "bawaan": true
+  },
+  {
+    "id": "genderang",
+    "nama": "Genderang",
+    "durasiMs": 8000,
+    "bawaan": true
+  },
+  {
+    "id": "klakson",
+    "nama": "Klakson",
+    "durasiMs": 8000,
+    "bawaan": true
+  },
+  {
+    "id": "arkade",
+    "nama": "Arkade",
+    "durasiMs": 8000,
+    "bawaan": true
+  },
+  {
+    "id": "lonceng",
+    "nama": "Lonceng",
+    "durasiMs": 8000,
+    "bawaan": true
+  },
+  {
+    "id": "gamelan",
+    "nama": "Gamelan",
+    "durasiMs": 8000,
+    "bawaan": true
+  },
+  {
+    "id": "fajar",
+    "nama": "Fajar",
+    "durasiMs": 8000,
+    "bawaan": true
+  }
+]

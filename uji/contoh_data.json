@@ -6,6 +6,7 @@
       "menit": 0,
       "hari": [1, 2, 3, 4, 5],
       "label": "Kuliah pagi",
+      "catatan": "Presentasi jam 7. Baju sudah disetrika.",
       "aktif": true,
       "idNada": "gugah",
       "pengaturanGetar": {
@@ -26,6 +27,7 @@
       "menit": 59,
       "hari": [],
       "label": "",
+      "catatan": "",
       "aktif": false,
       "idNada": "fajar",
       "pengaturanGetar": { "kerapatan": 1, "kekuatan": 1, "tambahan": [] },
@@ -39,6 +41,13 @@
     { "id": "n1", "nama": "Lagu saya", "durasiMs": 185000, "bawaan": false }
   ],
   "jadwalBerikutnya": { "idAlarm": "a1", "waktuBunyi": 1798495200000 },
+  "keadaanDering": {
+    "tahap": "LANGKAH",
+    "hitungan": 12,
+    "target": 30,
+    "sisaDetik": null,
+    "catatan": "Presentasi jam 7. Baju sudah disetrika."
+  },
   "hentakan": [
     { "mulaiMs": 0, "durasiMs": 1840, "kekuatan": 255 },
     { "mulaiMs": 2000, "durasiMs": 160, "kekuatan": 180 }

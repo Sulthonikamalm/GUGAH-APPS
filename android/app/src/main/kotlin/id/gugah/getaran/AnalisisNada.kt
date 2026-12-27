@@ -1,6 +1,5 @@
 package id.gugah.getaran
 
-import android.content.Context
 import android.os.SystemClock
 import android.util.AtomicFile
 import android.util.Log
@@ -18,11 +17,9 @@ import kotlinx.coroutines.withContext
 
 /** Menganalisis setiap nada satu kali saja, lalu membaca hasilnya dari penyimpanan. */
 class AnalisisNada(
-    konteks: Context,
     private val koleksiNada: KoleksiNada,
     private val penyimpanan: PenyimpananGugah,
 ) {
-    private val pembacaAudio = PembacaAudio(konteks)
     private val giliran = Mutex()
 
     suspend fun pola(idNada: String, pengaturan: PengaturanGetar): PolaGetar =
@@ -52,7 +49,7 @@ class AnalisisNada(
 
     private fun analisis(idNada: String, berkas: File): FloatArray {
         val mulai = SystemClock.elapsedRealtime()
-        val energi = pembacaAudio.bacaEnergi(koleksiNada.sumber(idNada))
+        val energi = PembacaAudio.bacaEnergi(koleksiNada.buka(idNada))
         val isi = ByteBuffer.allocate(energi.size * Float.SIZE_BYTES)
         isi.asFloatBuffer().put(energi)
         val simpanan = AtomicFile(berkas)

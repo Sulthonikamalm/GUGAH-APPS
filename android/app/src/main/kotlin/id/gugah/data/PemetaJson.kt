@@ -12,6 +12,7 @@ object PemetaJson {
             .put("menit", alarm.menit)
             .put("hari", JSONArray(alarm.hari))
             .put("label", alarm.label)
+            .put("catatan", alarm.catatan)
             .put("aktif", alarm.aktif)
             .put("idNada", alarm.idNada)
             .put("pengaturanGetar", keJson(alarm.pengaturanGetar))
@@ -26,6 +27,7 @@ object PemetaJson {
             menit = json.getInt("menit"),
             hari = json.getJSONArray("hari").let { hari -> List(hari.length(), hari::getInt) },
             label = json.getString("label"),
+            catatan = json.optString("catatan"), // Belum ada di alarm versi lama.
             aktif = json.getBoolean("aktif"),
             idNada = json.getString("idNada"),
             pengaturanGetar = pengaturanGetar(json.getJSONObject("pengaturanGetar")),
@@ -59,7 +61,7 @@ object PemetaJson {
             mulaiMs = json.getLong("mulaiMs"),
             durasiMs = json.getLong("durasiMs"),
             kekuatan = json.getInt("kekuatan"),
-            ulangTiapMs = if (json.isNull("ulangTiapMs")) null else json.getLong("ulangTiapMs"),
+            ulangTiapMs = angkaAtauKosong(json, "ulangTiapMs"),
         )
 
     fun keJson(hentakan: Hentakan): JSONObject =
@@ -87,23 +89,35 @@ object PemetaJson {
         JSONObject()
             .put("idAlarm", sesi.idAlarm)
             .put("tahap", sesi.tahap.name)
+            .put("hitungan", sesi.hitungan)
             .put("mulaiSesi", sesi.mulaiSesi)
             .put("mulaiPutaran", sesi.mulaiPutaran)
             .put("putaran", sesi.putaran)
+            .put("tenggat", sesi.tenggat ?: JSONObject.NULL)
             .put("volumeSemula", sesi.volumeSemula)
 
     fun sesi(json: JSONObject) =
         SesiDering(
             idAlarm = json.getString("idAlarm"),
             tahap = Tahap.valueOf(json.getString("tahap")),
+            hitungan = json.getInt("hitungan"),
             mulaiSesi = json.getLong("mulaiSesi"),
             mulaiPutaran = json.getLong("mulaiPutaran"),
             putaran = json.getInt("putaran"),
+            tenggat = angkaAtauKosong(json, "tenggat"),
             volumeSemula = json.getInt("volumeSemula"),
         )
 
     fun keJson(jadwal: JadwalBerikutnya): JSONObject =
         JSONObject().put("idAlarm", jadwal.idAlarm).put("waktuBunyi", jadwal.waktuBunyi)
+
+    fun keJson(keadaan: KeadaanDering): JSONObject =
+        JSONObject()
+            .put("tahap", keadaan.tahap.name)
+            .put("hitungan", keadaan.hitungan)
+            .put("target", keadaan.target)
+            .put("sisaDetik", keadaan.sisaDetik ?: JSONObject.NULL)
+            .put("catatan", keadaan.catatan)
 
     fun keJson(catatan: CatatanBangun): JSONObject =
         JSONObject()
@@ -129,4 +143,7 @@ object PemetaJson {
 
     fun <T> dariLarik(larik: JSONArray, dariJson: (JSONObject) -> T): List<T> =
         List(larik.length()) { dariJson(larik.getJSONObject(it)) }
+
+    private fun angkaAtauKosong(json: JSONObject, kunci: String): Long? =
+        if (json.isNull(kunci)) null else json.getLong(kunci)
 }

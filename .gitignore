@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Lagu berhak cipta, hanya untuk APK pribadi. Aplikasi tetap bisa dibangun tanpanya.
+/sound/
+/android/app/src/main/assets/lagu/
