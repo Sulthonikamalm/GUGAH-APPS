@@ -46,6 +46,7 @@ class _AplikasiGugahState extends State<AplikasiGugah> {
 
   /// Layar Berdering menutupi layar apa pun selama sesi dering berjalan.
   void _ikutiDering() {
+    if (!mounted) return;
     final navigator = _kunciNavigator.currentState;
     if (navigator == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _ikutiDering());

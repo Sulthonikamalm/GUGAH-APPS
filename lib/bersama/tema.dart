@@ -71,7 +71,15 @@ abstract final class Huruf {
     fontWeight: FontWeight.w500,
     color: Warna.teks,
   );
-  static const isi = TextStyle(fontSize: 17, height: 1.35, color: Warna.teks);
+
+  /// Nilai yang sedang berlaku, di ujung kanan judulnya.
+  static final nilai = judul.copyWith(color: Warna.aksen);
+  static const isi = TextStyle(
+    fontFamily: _keluarga,
+    fontSize: 17,
+    height: 1.35,
+    color: Warna.teks,
+  );
   static const keterangan = TextStyle(
     fontFamily: _keluarga,
     fontSize: 15,

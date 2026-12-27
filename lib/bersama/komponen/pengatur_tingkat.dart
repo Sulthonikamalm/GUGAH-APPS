@@ -49,7 +49,7 @@ class PengaturTingkat extends StatelessWidget {
           spacing: Jarak.sedang,
           children: [
             Expanded(child: Text(judul, style: Huruf.judul)),
-            Text(teks(nilai), style: Huruf.judul.copyWith(color: Warna.aksen)),
+            Text(teks(nilai), style: Huruf.nilai),
           ],
         ),
         LayoutBuilder(

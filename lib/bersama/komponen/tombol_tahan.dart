@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../teks.dart';
-import '../tema.dart';
 import 'tombol_utama.dart';
 
 /// Tombol yang baru bekerja setelah ditahan penuh. Jari terangkat berarti mulai dari nol.
@@ -61,7 +60,8 @@ class _TombolTahanState extends State<TombolTahan>
   }
 
   void _lepas(PointerEvent kejadian) {
-    if (kejadian.pointer != _jari) return;
+    // Jari bisa terangkat setelah tombolnya hilang karena tahapnya berganti.
+    if (!mounted || kejadian.pointer != _jari) return;
     setState(() => _jari = null);
     _kemajuan.reset();
   }
@@ -81,11 +81,9 @@ class _TombolTahanState extends State<TombolTahan>
           scale: ditahan ? 1.04 : 1,
           duration: Durations.medium4,
           curve: Curves.easeOutBack,
-          child: TombolUtama(
+          child: TombolUtama.redup(
             teks: ditahan ? Teks.janganLepas : widget.teks,
             saatDitekan: null,
-            isi: Warna.isiKacaTahan,
-            warnaTeks: Warna.teks,
           ),
         ),
       ),

@@ -54,11 +54,9 @@ Future<bool> tanya(
           teks: setuju,
           saatDitekan: () => Navigator.of(context).pop(true),
         ),
-        TombolUtama(
+        TombolUtama.redup(
           teks: tolak,
           saatDitekan: () => Navigator.of(context).pop(false),
-          isi: Warna.isiKacaTahan,
-          warnaTeks: Warna.teks,
         ),
       ],
     ),

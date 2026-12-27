@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../tema.dart';
@@ -159,11 +161,7 @@ final Map<String, _Bentuk> _bentuk = {
   '9': (
     lebar: 56,
     jalur: _enam().transform(
-      (Matrix4.translationValues(
-        56,
-        100,
-        0,
-      )..rotateZ(3.141592653589793)).storage,
+      (Matrix4.translationValues(56, 100, 0)..rotateZ(pi)).storage,
     ),
   ),
   '.': (

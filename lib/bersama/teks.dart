@@ -83,7 +83,6 @@ abstract final class Teks {
   static const hapus = 'Hapus';
   static const batal = 'Batal';
 
-  static const goyangkanHp = 'Goyangkan HP';
   static const jalanSekarang = 'Jalan sekarang';
   static const tetapBangun = 'Bagus, tetap bangun';
   static const masihBangun = 'Masih bangun?';
@@ -111,7 +110,7 @@ abstract final class Teks {
 
   /// Hari berurutan diringkas, misalnya "Sen–Rab, Jum". [hari] harus urut.
   static String ringkasanHari(List<int> hari) {
-    if (hari.isEmpty) return 'Sekali saja';
+    if (hari.isEmpty) return sekali;
     if (hari.length == _hariSingkat.length) return 'Setiap hari';
     final kelompok = <List<int>>[];
     for (final satu in hari) {
@@ -171,13 +170,13 @@ abstract final class Teks {
     'gamelan' => 'Logam Jawa dengan gong',
     'fajar' => 'Lembut, lalu makin ramai',
     idNadaBergilir => 'Tidak terulang sampai semua nada kebagian',
-    _ => 'Lagu, ${_panjang(nada.durasiMs)}',
+    _ => 'Lagu, ${menitDetik(nada.durasiMs ~/ Duration.millisecondsPerSecond)}',
   };
 
-  static String _panjang(int durasiMs) {
-    final detik = durasiMs ~/ Duration.millisecondsPerSecond;
-    return waktu(detik ~/ 60, detik % 60);
-  }
+  static String menitDetik(int detik) => waktu(
+    detik ~/ Duration.secondsPerMinute,
+    detik % Duration.secondsPerMinute,
+  );
 
   static String waktu(int jam, int menit) =>
       '${'$jam'.padLeft(2, '0')}.${'$menit'.padLeft(2, '0')}';

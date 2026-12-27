@@ -5,30 +5,34 @@ import '../tema.dart';
 
 /// Tombol selebar layar. Bawaannya kaca berisi cahaya ufuk untuk tindakan utama.
 class TombolUtama extends StatelessWidget {
-  const TombolUtama({
+  const TombolUtama({required this.teks, required this.saatDitekan, super.key})
+    : _isi = Warna.isiAksen,
+      _warnaTeks = Warna.diAtasAksen;
+
+  /// Untuk pilihan kedua, supaya tidak bersaing dengan tindakan utama.
+  const TombolUtama.redup({
     required this.teks,
     required this.saatDitekan,
-    this.isi = Warna.isiAksen,
-    this.warnaTeks = Warna.diAtasAksen,
     super.key,
-  });
+  }) : _isi = Warna.isiKacaTahan,
+       _warnaTeks = Warna.teks;
 
   final String teks;
 
   /// Kosong berarti tekanan diabaikan, misalnya saat sibuk.
   final VoidCallback? saatDitekan;
-  final Color isi;
-  final Color warnaTeks;
+  final Color _isi;
+  final Color _warnaTeks;
 
   @override
   Widget build(BuildContext context) => Kaca(
     saatDiketuk: saatDitekan,
-    isi: isi,
+    isi: _isi,
     sudut: Jarak.tinggiTombol / 2,
     child: SizedBox(
       height: Jarak.tinggiTombol,
       child: Center(
-        child: Text(teks, style: Huruf.tombol.copyWith(color: warnaTeks)),
+        child: Text(teks, style: Huruf.tombol.copyWith(color: _warnaTeks)),
       ),
     ),
   );
@@ -55,7 +59,7 @@ class TombolBundar extends StatelessWidget {
       sudut: Jarak.bidangSentuh / 2,
       child: SizedBox.square(
         dimension: Jarak.bidangSentuh,
-        child: Icon(ikon, color: Warna.teks, size: 24),
+        child: Icon(ikon, color: Warna.teks),
       ),
     ),
   );
