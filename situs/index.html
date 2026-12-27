@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Gugah, alarm yang baru diam setelah Anda berjalan</title>
+    <meta
+      name="description"
+      content="Alarm Android untuk orang yang susah bangun. Getarannya mengikuti lagu, dan baru berhenti setelah HP digoyangkan dan Anda berjalan."
+    />
+    <meta name="theme-color" content="#060f14" />
+    <link rel="preload" href="/src/huruf/roboto-flex.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="../assets/logo/logo_gugah.svg" type="image/svg+xml" />
+    <script>
+      // Dijalankan sebelum halaman tampil, supaya tidak berkedip ke tema yang salah.
+      var tersimpan = null
+      try {
+        tersimpan = localStorage.getItem('gugah-tema')
+      } catch (_) {}
+      document.documentElement.dataset.tema =
+        tersimpan || (matchMedia('(prefers-color-scheme: light)').matches ? 'siang' : 'malam')
+    </script>
+  </head>
+  <body>
+    <div id="akar"></div>
+    <noscript>Halaman ini memerlukan JavaScript untuk menampilkan peragaan Gugah.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

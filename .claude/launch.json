@@ -1,0 +1,16 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "situs",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "situs",
+        "run",
+        "dev"
+      ],
+      "port": 5173
+    }
+  ]
+}
