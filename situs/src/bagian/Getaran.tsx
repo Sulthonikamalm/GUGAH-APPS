@@ -53,7 +53,7 @@ export function Getaran() {
 
   return (
     <section ref={bagian} id="getaran" className="getaran wadah">
-      <div className="getaran__pengantar">
+      <div className="pengantar">
         <h2 className="judul-besar muncul">Getarannya ikut lagu.</h2>
         <p className="muncul" data-jeda="0.1">
           Gugah mencari dentuman di setiap nada, lalu menghentak di detik yang sama. Lagu dari HP

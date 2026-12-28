@@ -78,6 +78,23 @@ a {
   padding-inline: var(--tepi);
 }
 
+/* Judul di kiri, penjelasannya di kanan bila lebarnya cukup. */
+.pengantar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px 48px;
+}
+
+.pengantar h2 {
+  max-width: 7em;
+}
+
+.pengantar p {
+  max-width: 25em;
+}
+
 .hanya-pembaca {
   position: absolute;
   width: 1px;

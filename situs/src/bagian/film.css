@@ -1,0 +1,65 @@
+.film {
+  padding-block: clamp(96px, 16svh, 180px) 0;
+}
+
+/* Selalu muat utuh di antara kepala halaman dan tepi bawah layar. */
+.film__layar {
+  position: relative;
+  width: min(100%, max(480px, (100svh - 176px) * 16 / 9));
+  min-height: 200px;
+  margin: clamp(40px, 7svh, 80px) auto 0;
+  aspect-ratio: 16 / 9;
+  overflow: clip;
+  border-radius: var(--lengkung);
+  background: #000;
+  box-shadow: 0 32px 72px -24px var(--bayangan);
+  scroll-margin-top: 88px;
+}
+
+.film__layar > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.film__putar {
+  display: grid;
+  place-items: end start;
+  padding: clamp(14px, 2.4vw, 36px);
+}
+
+.film__putar:focus-visible {
+  outline-offset: -6px;
+  border-radius: var(--lengkung);
+}
+
+.film__layar img {
+  transition: scale 1.2s var(--keluar);
+}
+
+.film__layar:has(.film__putar:hover) img {
+  scale: 1.03;
+}
+
+.film__tombol {
+  display: flex;
+  gap: 12px;
+  width: auto;
+  padding-inline: 22px 28px;
+}
+
+.film__tombol svg {
+  width: 24px;
+  fill: currentColor;
+}
+
+/* Di HP selebar layar, karena YouTube meminta pemutar setinggi 200 px atau lebih. */
+@media (max-width: 600px) {
+  .film__layar {
+    width: calc(100% + 2 * var(--tepi));
+    margin-inline: calc(-1 * var(--tepi));
+    border-radius: 0;
+  }
+}

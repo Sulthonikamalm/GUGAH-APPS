@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Bento } from './bagian/Bento'
+import { Film } from './bagian/Film'
 import { Getaran } from './bagian/Getaran'
 import { Kepala } from './bagian/Kepala'
 import { Penutup } from './bagian/Penutup'
@@ -21,6 +22,7 @@ export function Situs() {
       <Kepala />
       <main>
         <Perjalanan />
+        <Film />
         <Getaran />
         <Bento catatan={catatan} saatCatatanBerubah={setCatatan} />
         <Demo catatan={catatan} />

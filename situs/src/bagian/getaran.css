@@ -4,22 +4,6 @@
   padding-block: clamp(96px, 18svh, 200px);
 }
 
-.getaran__pengantar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 24px 48px;
-}
-
-.getaran__pengantar h2 {
-  max-width: 7em;
-}
-
-.getaran__pengantar p {
-  max-width: 25em;
-}
-
 .getaran__susunan {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);

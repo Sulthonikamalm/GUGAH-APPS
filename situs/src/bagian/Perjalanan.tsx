@@ -126,6 +126,9 @@ export function Perjalanan() {
             <a href="#coba" className="pembuka__coba">
               Coba dulu di sini
             </a>
+            <a href="#film" className="pembuka__coba">
+              Tonton filmnya
+            </a>
           </div>
         </div>
 
