@@ -27,6 +27,8 @@
   z-index: 15;
   pointer-events: none;
   mask-image: linear-gradient(#000 44px, transparent 88px);
+  /* Tanpa ini peramban tetap menyusun lapisan selayar penuh di atas film yang sedang diputar. */
+  clip-path: inset(0 0 calc(100% - 88px));
 }
 
 /* Warna polos saat WebGL tidak tersedia. Tertutup lukisan bila tersedia. */
